@@ -127,6 +127,8 @@ class RadioProvider extends ChangeNotifier {
         ));
     _audio?.regionName = (region) => regionLabel(l10n, region);
     _audio?.stopLabel = l10n.contentDescriptionStop;
+    _audio?.previousLabel = l10n.contentDescriptionPreviousStation;
+    _audio?.nextLabel = l10n.contentDescriptionNextStation;
     _audio?.refreshControls();
   }
 
@@ -145,6 +147,7 @@ class RadioProvider extends ChangeNotifier {
 
     // Push the stored settings, so the very first notification is right.
     _audio!.useStopX = prefs.useStopX;
+    _audio!.onSkip = skip;
     _translateAudio();
 
     // Before the first item the stream holds null, which must not wipe the

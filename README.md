@@ -11,7 +11,7 @@ Built with Flutter 3.47 / Dart 3.13, Material 3.
 ## Features
 
 - **Streaming** — 73 public radio streams across Albania, Bosnia, Bulgaria, Croatia, Greece, Macedonia, Montenegro and Serbia
-- **Background playback** — foreground media service with notification controls (`audio_service` + `just_audio`)
+- **Background playback** — foreground media service with notification controls: previous, play or pause, next and stop (`audio_service` + `just_audio`)
 - **Fades** — one second in on play, half a second out on pause, stop and station change
 - **Reconnects** — three quiet attempts when a stream drops, then a message with the reason
 - **Song names** — the current track is shown when the station publishes one (7 stations today: Play, Melodia FM, RadioBoss, My Music Radio, Top Albanian Radio, Otvoreni Live, Otvoreni Chill)

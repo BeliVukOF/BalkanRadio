@@ -84,10 +84,16 @@ class RadioAudioHandler extends BaseAudioHandler {
   /// in sync. Empty until stations load, which is fine: the car re-queries.
   List<RadioStation> browseStations = const [];
 
-  /// Region names and the stop label in the app's language. The provider sets
+  /// Region names and button labels in the app's language. The provider sets
   /// them, because this class has no BuildContext to look them up with.
   String Function(String region) regionName = (region) => region;
   String stopLabel = 'Stop';
+  String previousLabel = 'Previous station';
+  String nextLabel = 'Next station';
+
+  /// Plays the station this many places further. The provider sets it, because
+  /// it knows the list the current station was picked from.
+  Future<void> Function(int step)? onSkip;
 
   int _request = 0;
   bool _wantsPlay = false;
@@ -153,10 +159,21 @@ class RadioAudioHandler extends BaseAudioHandler {
 
   void _publish() => playbackState.add(PlaybackState(
         controls: [
+          MediaControl(
+            androidIcon: MediaControl.skipToPrevious.androidIcon,
+            label: previousLabel,
+            action: MediaAction.skipToPrevious,
+          ),
           _wantsPlay ? MediaControl.pause : MediaControl.play,
+          MediaControl(
+            androidIcon: MediaControl.skipToNext.androidIcon,
+            label: nextLabel,
+            action: MediaAction.skipToNext,
+          ),
           _stopControl,
         ],
-        androidCompactActionIndices: const [0, 1],
+        // Android allows three here; stop shows when the notification is open.
+        androidCompactActionIndices: const [0, 1, 2],
         processingState: _publicState,
         playing: _wantsPlay,
         updatePosition: _player.position,
@@ -420,6 +437,17 @@ class RadioAudioHandler extends BaseAudioHandler {
     final station = _currentStation;
     if (station == null || _wantsPlay) return;
     await _playQuietly(station);
+  }
+
+  @override
+  Future<void> skipToNext() => _skip(1);
+
+  @override
+  Future<void> skipToPrevious() => _skip(-1);
+
+  Future<void> _skip(int step) async {
+    // The buttons outlive a stop until the sound has faded out.
+    if (_currentStation != null) await onSkip?.call(step);
   }
 
   @override

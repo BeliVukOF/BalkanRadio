@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_service/audio_service.dart' show MediaAction;
 import 'package:balkan_radio/l10n/app_locale.dart';
 import 'package:balkan_radio/main.dart';
 import 'package:balkan_radio/models/radio_station.dart';
@@ -22,6 +23,7 @@ import 'fake_player.dart';
 void main() {
   late FakePlayer player;
   late RadioProvider provider;
+  late RadioAudioHandler audio;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -37,7 +39,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     player = FakePlayer();
-    provider = RadioProvider(audio: RadioAudioHandler(player: player));
+    audio = RadioAudioHandler(player: player);
+    provider = RadioProvider(audio: audio);
     await provider.setAppLanguage(language);
     await provider.setAutoOpenPlayer(true);
     await tester.pumpWidget(
@@ -147,6 +150,55 @@ void main() {
     await tester.tap(find.byIcon(Icons.skip_next_rounded));
     await settle(tester);
     expect(provider.currentStation, second);
+    await close(tester);
+  });
+
+  testWidgets('the notification changes stations', (tester) async {
+    await pumpApp(tester, language: 'hr');
+    final first = rowStation(tester, 0);
+    final second = rowStation(tester, 1);
+    final third = rowStation(tester, 2);
+    await tester.tap(find.byType(BoldStationRow).first);
+    await settle(tester);
+
+    final state = audio.playbackState.value;
+    expect(state.controls.map((c) => c.action), [
+      MediaAction.skipToPrevious,
+      MediaAction.pause,
+      MediaAction.skipToNext,
+      MediaAction.stop,
+    ]);
+    expect(state.controls[2].label, 'Sljedeća stanica');
+    expect(state.androidCompactActionIndices, [0, 1, 2]);
+
+    // Two quick presses move two stations.
+    unawaited(audio.skipToNext());
+    await tester.pump(const Duration(milliseconds: 50));
+    unawaited(audio.skipToNext());
+    await settle(tester);
+    await settle(tester);
+    expect(provider.currentStation, third);
+    expect(audio.mediaItem.value!.id, third.streamUrl);
+    expect(player.playing, isTrue);
+
+    unawaited(audio.skipToPrevious());
+    await settle(tester);
+    expect(provider.currentStation, second);
+
+    // From a pause it starts the other station.
+    unawaited(audio.pause());
+    await settle(tester);
+    unawaited(audio.skipToPrevious());
+    await settle(tester);
+    expect(provider.currentStation, first);
+    expect(player.playing, isTrue);
+
+    unawaited(audio.stop());
+    await tester.pump(const Duration(milliseconds: 100));
+    unawaited(audio.skipToNext());
+    await settle(tester);
+    expect(provider.currentStation, isNull);
+    expect(player.playing, isFalse);
     await close(tester);
   });
 
