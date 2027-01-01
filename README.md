@@ -14,7 +14,7 @@ Built with Flutter 3.47 / Dart 3.13, Material 3.
 - **Background playback** — foreground media service with notification controls: previous, play or pause, next and stop (`audio_service` + `just_audio`)
 - **Fades** — one second in on play, half a second out on pause, stop and station change
 - **Reconnects** — three quiet attempts when a stream drops, then a message with the reason
-- **Song names** — the current track is shown when the station publishes one (42 stations today), either inside the audio stream or at the address the station's own website uses
+- **Song names** — the current track is shown when the station publishes one ([42 stations today](#station-data-over-the-air-update)), either inside the audio stream or at the address the station's own website uses
 - **Scrolling title** — a long song name scrolls like a news ticker in the mini player; in the media notification it goes into the title slot, which is the row Android scrolls
 - **Favorites** — pinned to the top of every list, alphabetical inside each group
 - **Search** — by station name or region, in any of the 9 languages, with or without accents ("grcka" finds Grčka)
@@ -54,19 +54,47 @@ on start (and from **Settings → Check for new stations**). To add, remove or r
 
 Both `http://` and `https://` streams are supported (cleartext is enabled for the legacy shoutcast servers).
 
-| Region | Stations |
-|---|---|
-| Serbia | 19 |
-| Greece | 16 |
-| Macedonia | 11 |
-| Croatia | 10 |
-| Montenegro | 6 |
-| Albania | 4 |
-| Bosnia and Herzegovina | 4 |
-| Bulgaria | 2 |
+The 72 stations, and whether they publish the song that is playing (checked in January 2027):
+
+| Region | Stations | With song names | Without |
+|---|---|---|---|
+| Serbia | 19 | Cool Radio, Naxi FM, Play, Radio S 1, Radio S 2, Radio S 3, Radio S 4, Radio S ExYu, Ritam Srca, Rock Radio | Hit FM, Karolina, Lola, Lollipop Radio, Nostalgie, Radio In, Radio Jat, Radio Morava, TDI |
+| Greece | 16 | Cosmo FM, Easy FM, En Lefko, Kiss FM, Melodia FM, Plus Radio, Radio IN, RadioBoss, Rythmos, Trelown | Art FM, Church Of Greece FM, Focus FM, Minore FM, Notes FM, Thessaloniki FM |
+| Macedonia | 11 | Just Music, Kanal 103, Life Radio, STIL Radio | Antenna 5, City Radio Skopje, MRT Radio 1, MRT Radio 2, MRT Radio 3, Radio Maria MK, Urban FM |
+| Croatia | 10 | Banovina, Banovina Light, Banovina Turbo, Enter Zagreb, Extra Fm, Extra Fm Fresh, Extra Fm Throwback, Otvoreni Chill, Otvoreni Live | Laganini FM |
+| Montenegro | 6 | Radio S1, Reggaeneracija | Antena M, Radio Berane, Radio Elmag, Radio Svetigora |
+| Albania | 4 | My Music Radio, Top Albanian Radio | Radio Club FM, Radio Tirana 1 |
+| Bosnia and Herzegovina | 4 | Dzungla 2, Dzungla 3, Kolubara | Dzungla 1 |
+| Bulgaria | 2 | BG Energy, BG Veselina | - |
+| **Total** | **72** | **42** | **30** |
 
 `lib/data/station_repository.dart` holds the same 72 stations as the offline fallback. It mirrors
 `stations/*.json`, so when you add a station there, add it here too.
+
+## Song names (over-the-air update)
+
+Most stations that publish the current song send it inside the audio stream, and the app reads it there. For the
+others, [`now_playing.json`](now_playing.json) holds the address their own website uses. The app fetches that file
+from `main` on start (version 1.3.23 and newer) and carries a copy for when GitHub cannot be reached.
+
+```json
+{ "station": "Life Radio", "match": "liferadio.ddns.net:8000/", "type": "json",
+  "url": "https://radio.life.com.mk:10443/api/nowplaying/life_radio",
+  "artist": "now_playing.song.artist", "title": "now_playing.song.title" }
+```
+
+- `match` is a part of the station's `streamUrl`.
+- `type` says how to read the answer:
+  - `json`: `artist` and `title` are paths into it
+  - `html`: `artist` and `title` are regular expressions with one group
+  - `icecast`: the server's status page, no paths needed
+  - `stream`: the song is in the audio stream; `"titleFirst": true` swaps artist and title
+  - `none`: show nothing, for a station whose title is wrong or stuck
+- `notSongs` lists slogans and adverts to hide, as regular expressions.
+
+When a title stops working, correct its entry, run `flutter test test/now_playing_test.dart` and
+`flutter test test/live/title_sources.dart` (asks the real addresses), and push to `main`. Phones use it on the next
+launch, **no new APK needed**. A new `type` does need an app update.
 
 ## Build
 
