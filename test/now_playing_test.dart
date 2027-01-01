@@ -1,120 +1,200 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:balkan_radio/data/station_repository.dart';
 import 'package:balkan_radio/services/now_playing_service.dart';
+import 'package:balkan_radio/services/title_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Live check of every title source the app uses.
-///
-/// Each case names a stream URL that ships in stations/*.json and asserts the
-/// service can pull a real title for it. The stations were chosen so that
-/// every fetch path is covered: plain text, Icecast JSON, the Otvoreni JSON
-/// endpoint and the Melodia JSONP endpoint.
-///
-/// The endpoints are external, so a network failure must fail the test
-/// rather than silently pass.
+/// Reads the stations' answers from samples of the real ones. The live check
+/// of the addresses is test/live/title_sources.dart.
 void main() {
-  test('Extra FM live publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor(
-      'https://relay2.social3.hr/radio/8190/radio.mp3',
+  final sources = TitleSources.parse(File('now_playing.json').readAsStringSync());
+
+  Future<String?> fetch(String streamUrl, String address, String answer) {
+    final service = NowPlayingService(
+      sources: sources,
+      client: MockClient((request) async => request.url.toString() == address
+          ? http.Response.bytes(_utf8(answer), 200)
+          : http.Response('', 404)),
     );
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Extra FM live      -> $title');
-  });
+    return service.fetchTitleFor(streamUrl);
+  }
 
-  test('Extra FM throwback publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor(
-      'https://relay2.social3.hr/radio/8170/radio.mp3',
+  test('Icecast: the song of the right mount', () async {
+    const status = '{"icestats":{"source":['
+        '{"listenurl":"http://h:80/mmr","title":"Tiri X Besa - Nihna"},'
+        '{"listenurl":"http://h:80/tar","title":"Top 100 | TOP RADIO"}]}}';
+    const address = 'https://live.top-media.al/status-json.xsl';
+    expect(await fetch('https://live.top-media.al/mmr', address, status),
+        'Tiri X Besa - Nihna');
+    expect(await fetch('https://live.top-media.al/tar', address, status),
+        isNull);
+    expect(
+      await fetch(
+        'http://168.119.74.185:8150/live',
+        'http://168.119.74.185:8150/status-json.xsl',
+        '{"icestats":{"source":{"listenurl":"http://h/live","title":"One"}}}',
+      ),
+      'One',
     );
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Extra FM throwback -> $title');
   });
 
-  test('Extra FM fresh publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor(
-      'https://relay1.social3.hr/radio/8360/radio.mp3',
+  test('Otvoreni, Melodia and Radio S', () async {
+    expect(
+      await fetch(
+        'https://stream.otvoreni.hr/chill',
+        'https://otvoreni.hr/umbraco/Surface/NowPlayingSurface/GetNowPlaying'
+            '?stream=chill',
+        '{"artist":"Gibonni","title":"Libar"}',
+      ),
+      'Gibonni - Libar',
     );
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Extra FM fresh     -> $title');
-  });
-
-  test('Top Albanian Radio publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor('https://live.top-media.al/tar');
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Top Albanian Radio -> $title');
-  });
-
-  test('My Music Radio publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor('https://live.top-media.al/mmr');
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('My Music Radio     -> $title');
-  });
-
-  test('Otvoreni Live publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor('https://stream.otvoreni.hr/otvoreni');
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Otvoreni Live      -> $title');
-  });
-
-  test('Otvoreni Chill publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor('https://stream.otvoreni.hr/chill');
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Otvoreni Chill     -> $title');
-  });
-
-  test('Melodia FM publishes a title', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor(
-      'https://stream.rcs.revma.com/8tdwa6ez1duvv',
+    expect(
+      await fetch(
+        'https://stream.rcs.revma.com/8tdwa6ez1duvv',
+        'https://radiomelodia.gr/api/nowonair/',
+        'NowOnAir({"artist":"ABBA","title":"Waterloo (live)"});',
+      ),
+      'ABBA - Waterloo (live)',
     );
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Melodia FM         -> $title');
-  });
-
-  test('Play Radio publishes a title over its websocket', () async {
-    final service = NowPlayingService();
-    final title = await service.fetchTitleFor(
-      'http://stream.playradio.rs:8001/play.mp3',
+    expect(
+      await fetch(
+        'https://stream.radios.rs:9042/;*.mp3',
+        'https://www.radios.rs/includes/get/now-playing-json.php?radio=s_ex_yu',
+        '{"radio_id":"11","artist":"Justin Bieber","song":"Sorry"}',
+      ),
+      'Justin Bieber - Sorry',
     );
-    expect(title, isNotNull);
-    expect(title!.trim(), isNotEmpty);
-    // ignore: avoid_print
-    print('Play Radio         -> $title');
   });
 
-  test('stations without a public title source report none', () async {
-    final service = NowPlayingService();
-    // Dzungla, MRT, TDI, En Lefko and Kanal 103 were all checked: none of
-    // them publishes a title anywhere, so the app must not invent one.
-    for (final url in const [
-      'https://cast2.name.ba/proxy/dzungla/stream',
-      'https://vod-c57.interspace.com/channel_abr/47/playlist.m3u8',
-      'http://streaming.tdiradio.com/radiolola.mp3',
-      'https://stream.rcs.revma.com/kwste9dz1duvv',
-      'http://radiostream.neotel.mk/kanal103',
+  test('Naxi, Kiss FM, Life Radio and BG Veselina', () async {
+    expect(
+      await fetch(
+        'https://naxi128.streaming.rs:9152/;*.mp3',
+        'https://firestore.googleapis.com/v1/projects/naxiproject/databases/'
+            '(default)/documents/now_playing/naxi',
+        r'{"fields":{"now_playing_json":{"stringValue":'
+            r'"{\"now_playing\":{\"title\":\"Uzalud Pitas\",\"artist\":\"Haustor\"}}"}}}',
+      ),
+      'Haustor - Uzalud Pitas',
+    );
+    expect(
+      await fetch(
+        'https://kissfm.live24.gr/kissfmathens',
+        'https://www.kiss929.gr/on-air/last-played',
+        '<p class="a" data-type="np-artist">JENNIFER LOPEZ</p>'
+            '<p data-type="np-title" class="b">WAITING FOR TONIGHT</p>',
+      ),
+      'JENNIFER LOPEZ - WAITING FOR TONIGHT',
+    );
+    expect(
+      await fetch(
+        'http://liferadio.ddns.net:8000/;',
+        'https://radio.life.com.mk:10443/api/nowplaying/life_radio',
+        '{"now_playing":{"song":{"artist":"Bryan Ferry",'
+            '"title":"More than this"}}}',
+      ),
+      'Bryan Ferry - More than this',
+    );
+    expect(
+      await fetch(
+        'https://bss1.neterra.tv/veselina/veselina.m3u8',
+        'https://www.radioveselina.bg/vitosha/song.php',
+        '{"performer":"Славка Калчева","name":"Бяла Роза"}',
+      ),
+      'Славка Калчева - Бяла Роза',
+    );
+  });
+
+  test('titles inside the stream', () {
+    final service = NowPlayingService(sources: sources);
+    const play = 'http://stream.playradio.rs:8001/play.mp3';
+    service.setStreamTitle(play, 'PINK - SO WHAT');
+    expect(service.titleFor(play), 'PINK - SO WHAT');
+    service.setStreamTitle(
+        play, 'Instaliraj Play radio aplikaciju za Android Google smart TV');
+    expect(service.titleFor(play), isNull);
+
+    const stuck = 'http://cast5.asurahosting.com/proxy/soundset/stream';
+    service.setStreamTitle(stuck, 'CRANBERRIES - I Can\'t Be With You');
+    expect(service.titleFor(stuck), isNull);
+  });
+
+  test('texts that are no song are hidden', () {
+    for (final raw in [
+      'Antenna5 Radio Network ',
+      'RADIO MARIA MACEDONIA - Strumica',
+      'Jagodina 91,9 FM - Radio Morava',
+      'MUSIC SPOT 2',
+      'Stil Radio - EDNOSTAVNO PORAZLICNI',
+      'Top 100 Songs Of 2026 | TOP RADIO',
+      'Life Radio - Not Available Right Now',
     ]) {
-      expect(service.supportsTitle(url), isFalse, reason: url);
-      expect(await service.fetchTitleFor(url), isNull, reason: url);
+      expect(sources.clean(raw), isNull, reason: raw);
+    }
+    expect(
+      sources.clean('NE ZOVI MOJ BROJ - PIRATI',
+          titleFirst: sources
+              .of('https://audio.radio-banovina.hr:7008/stream')!
+              .titleFirst),
+      'PIRATI - NE ZOVI MOJ BROJ',
+    );
+  });
+
+  test('every entry is read and belongs to a station', () {
+    final stations = StationRepository.allStations.map((s) => s.streamUrl);
+    final data = jsonDecode(File('now_playing.json').readAsStringSync());
+    for (final entry in data['stations'] as List) {
+      final match = entry['match'] as String;
+      final urls = stations.where((url) => url.contains(match));
+      expect(urls, isNotEmpty, reason: match);
+      expect(sources.of(urls.first)?.match, match);
     }
   });
+
+  test('a file it cannot read is refused, a bad entry is skipped', () {
+    expect(() => TitleSources.parse('<html>'), throwsFormatException);
+    expect(
+      () => TitleSources.parse('{"version":2,"stations":[],"notSongs":[]}'),
+      throwsFormatException,
+    );
+    final list = TitleSources.parse('{"version":1,"notSongs":[],"stations":['
+        '{"match":"a","type":"new"},{"match":"b","type":"none"},'
+        '{"match":"","type":"none"},{"match":"c","type":"json"}]}');
+    expect(list.of('a'), isNull);
+    expect(list.of('b'), isNotNull);
+    expect(list.of('c'), isNull);
+  });
+
+  testWidgets('the list on GitHub replaces the one in the app',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    http.Response answer(String body) => http.Response(body, 200);
+    final service = NowPlayingService(
+      client: MockClient((request) async => request.url.path.endsWith('.json')
+          ? answer('{"version":1,"notSongs":[],"stations":[{"match":"x/new",'
+              '"type":"json","url":"https://x/song","title":"t"}]}')
+          : answer('{"t":"Song"}')),
+    );
+    service.watch('https://x/new');
+    await service.loadSources();
+    await tester.pump();
+    expect(service.titleFor('https://x/new'), 'Song',
+        reason: 'the station that is playing uses it at once');
+
+    // Without a network the stored list still counts.
+    final offline = NowPlayingService(
+      client: MockClient((_) async => http.Response('', 500)),
+    );
+    await offline.loadSources();
+    expect(offline.supportsTitle('https://x/new'), isTrue);
+    service.dispose();
+    offline.dispose();
+  });
 }
+
+List<int> _utf8(String text) => utf8.encode(text);

@@ -153,6 +153,41 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a song name inside the stream is shown until it ends',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.enterText(find.byType(TextField), 'cool radio');
+    await tester.pump();
+    await tester.tap(find.byType(BoldStationRow).first);
+    await settle(tester);
+    player.sendTitle('Jala Brat &amp; Buba Corelli - Coco');
+    await settle(tester);
+    const song = 'Jala Brat & Buba Corelli - Coco';
+    expect(provider.nowPlayingTitle, song);
+    expect(audio.mediaItem.value!.title, song);
+
+    unawaited(audio.skipToNext());
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(provider.nowPlayingTitle, isNull);
+    await close(tester);
+  });
+
+  testWidgets('a quick pause and play keeps the song name', (tester) async {
+    await pumpApp(tester);
+    await tester.enterText(find.byType(TextField), 'cool radio');
+    await tester.pump();
+    await tester.tap(find.byType(BoldStationRow).first);
+    await settle(tester);
+    player.sendTitle('A - B');
+    await settle(tester);
+    unawaited(provider.togglePlayPause());
+    await tester.pump(const Duration(milliseconds: 100));
+    unawaited(provider.togglePlayPause());
+    await settle(tester);
+    expect(provider.nowPlayingTitle, 'A - B');
+    await close(tester);
+  });
+
   testWidgets('the notification changes stations', (tester) async {
     await pumpApp(tester, language: 'hr');
     final first = rowStation(tester, 0);

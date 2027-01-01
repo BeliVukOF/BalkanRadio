@@ -27,6 +27,16 @@ class FakePlayer extends Fake implements AudioPlayer {
   @override
   Stream<bool> get playingStream => _playing.stream;
 
+  @override
+  IcyMetadata? icyMetadata;
+
+  /// A title block inside the stream.
+  void sendTitle(String title) {
+    icyMetadata =
+        IcyMetadata(info: IcyInfo(title: title, url: null), headers: null);
+    emit(processingState);
+  }
+
   void emit(ProcessingState state) {
     processingState = state;
     _events.add(PlaybackEvent(processingState: state));
@@ -72,6 +82,7 @@ class FakePlayer extends Fake implements AudioPlayer {
   @override
   Future<void> stop() async {
     _load++;
+    icyMetadata = null;
     _setPlaying(false);
     emit(ProcessingState.idle);
   }

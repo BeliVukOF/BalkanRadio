@@ -12,7 +12,6 @@
   { "name": "Radio S 4", "streamUrl": "https://stream.radios.rs:9006/radios4.mp3", "region": "Serbia" },
   { "name": "Radio Jat", "streamUrl": "https://streaming.radiojat.rs/radiojat.mp3", "region": "Serbia" },
   { "name": "Nostalgie", "streamUrl": "https://nostalgie128ssl.streaming.rs:9252/;*.mp3", "region": "Serbia" },
-  { "name": "Pink Rock", "streamUrl": "https://edge9.pink.rs/rockstream", "region": "Serbia" },
   { "name": "Cool Radio", "streamUrl": "https://live.coolradio.rs/cool128", "region": "Serbia" },
   { "name": "Karolina", "streamUrl": "https://streaming.karolina.rs/karolina.mp3", "region": "Serbia" },
   { "name": "Radio Morava", "streamUrl": "https://e3.radiomorava.rs/radio/8000/radiomorava128.mp3", "region": "Serbia" },

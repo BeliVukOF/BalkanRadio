@@ -142,12 +142,14 @@ class RadioProvider extends ChangeNotifier {
     }
 
     unawaited(loadStations());
+    unawaited(nowPlaying.loadSources());
 
     _audio ??= await initAudioService();
 
     // Push the stored settings, so the very first notification is right.
     _audio!.useStopX = prefs.useStopX;
     _audio!.onSkip = skip;
+    _audio!.onStreamTitle = nowPlaying.setStreamTitle;
     _translateAudio();
 
     // Before the first item the stream holds null, which must not wipe the

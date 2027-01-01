@@ -64,7 +64,6 @@ class StationRepository {
     RadioStation(name: "Lollipop Radio", streamUrl: "https://streaming.tdiradio.com/lollipop.mp3", region: "Serbia"),
     RadioStation(name: "Naxi FM", streamUrl: "https://naxi128.streaming.rs:9152/;*.mp3", region: "Serbia"),
     RadioStation(name: "Nostalgie", streamUrl: "https://nostalgie128ssl.streaming.rs:9252/;*.mp3", region: "Serbia"),
-    RadioStation(name: "Pink Rock", streamUrl: "https://edge9.pink.rs/rockstream", region: "Serbia"),
     RadioStation(name: "Play", streamUrl: "http://stream.playradio.rs:8001/play.mp3", region: "Serbia"),
     RadioStation(name: "Radio In", streamUrl: "https://radio3-64ssl.streaming.rs:9212/;*.mp3", region: "Serbia"),
     RadioStation(name: "Radio Jat", streamUrl: "https://streaming.radiojat.rs/radiojat.mp3", region: "Serbia"),

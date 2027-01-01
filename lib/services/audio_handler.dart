@@ -95,6 +95,11 @@ class RadioAudioHandler extends BaseAudioHandler {
   /// it knows the list the current station was picked from.
   Future<void> Function(int step)? onSkip;
 
+  /// Told the raw title found in the stream of a station, and null once that
+  /// stream is closed.
+  void Function(String streamUrl, String? title)? onStreamTitle;
+  String? _streamTitle;
+
   int _request = 0;
   bool _wantsPlay = false;
 
@@ -199,8 +204,20 @@ class RadioAudioHandler extends BaseAudioHandler {
       _onDropped();
       return;
     }
+    _readStreamTitle();
     _fadeInWhenAudible();
     _publish();
+  }
+
+  void _readStreamTitle() {
+    final url = _loadedUrl;
+    final title = _player.icyMetadata?.info?.title;
+    // Until the stream is open, the player can still report the last one.
+    if (_opening || url == null || title == null || title == _streamTitle) {
+      return;
+    }
+    _streamTitle = title;
+    onStreamTitle?.call(url, title);
   }
 
   void _fadeInWhenAudible() {
@@ -256,7 +273,10 @@ class RadioAudioHandler extends BaseAudioHandler {
   Future<void> _silence() async {
     _cancelFade();
     _level = 0;
+    final url = _loadedUrl;
     _loadedUrl = null;
+    if (url != null && _streamTitle != null) onStreamTitle?.call(url, null);
+    _streamTitle = null;
     unawaited(_player.pause().catchError((_) {}));
     _applyLevel();
     await _player.stop();
@@ -312,6 +332,7 @@ class RadioAudioHandler extends BaseAudioHandler {
       debugPrint('play failed: $error');
     }));
     _opening = false;
+    _readStreamTitle();
     _fadeInWhenAudible();
     _publish();
     return true;
