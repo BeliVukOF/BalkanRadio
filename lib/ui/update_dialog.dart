@@ -32,22 +32,10 @@ Future<void> showUpdateDialog(BuildContext context, UpdateService service) async
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l10n.updateAvailableBody(update.versionName)),
-              if (service.permissionMissing) ...[
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, size: 18, color: Theme.of(context).colorScheme.error),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.msgUpdatePermissionNeeded,
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              if (service.permissionMissing)
+                _Problem(l10n.msgUpdatePermissionNeeded)
+              else if (service.downloadFailed && !service.downloading)
+                _Problem(l10n.msgUpdateDownloadFailed),
               if (service.downloading) ...[
                 const SizedBox(height: 20),
                 ClipRRect(
@@ -115,3 +103,25 @@ Future<void> showUpdateDialog(BuildContext context, UpdateService service) async
 }
 
 enum _UpdateAction { later }
+
+class _Problem extends StatelessWidget {
+  const _Problem(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: TextStyle(color: color))),
+        ],
+      ),
+    );
+  }
+}

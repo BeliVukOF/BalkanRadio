@@ -101,11 +101,11 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
     Locale('bg'),
     Locale('bs'),
     Locale('cnr'),
     Locale('el'),
-    Locale('en'),
     Locale('hr'),
     Locale('mk'),
     Locale('sq'),
@@ -121,19 +121,13 @@ abstract class AppLocalizations {
   /// No description provided for @navHeaderSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Ex-Yu Radio Stations'**
+  /// **'Radio from the Balkans'**
   String get navHeaderSubtitle;
-
-  /// No description provided for @actionSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get actionSettings;
 
   /// No description provided for @menuAllRegions.
   ///
   /// In en, this message translates to:
-  /// **'All Regions'**
+  /// **'Regions'**
   String get menuAllRegions;
 
   /// No description provided for @menuFavorites.
@@ -151,7 +145,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuBosnia.
   ///
   /// In en, this message translates to:
-  /// **'Bosnia'**
+  /// **'Bosnia and Herzegovina'**
   String get menuBosnia;
 
   /// No description provided for @menuBulgaria.
@@ -193,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @nowPlayingDefault.
   ///
   /// In en, this message translates to:
-  /// **'Not Playing'**
+  /// **'Nothing is playing'**
   String get nowPlayingDefault;
 
   /// No description provided for @contentDescriptionPlay.
@@ -229,25 +223,25 @@ abstract class AppLocalizations {
   /// No description provided for @titleEnabledRegions.
   ///
   /// In en, this message translates to:
-  /// **'Enabled Regions'**
+  /// **'Regions in the list'**
   String get titleEnabledRegions;
 
   /// No description provided for @titlePerformance.
   ///
   /// In en, this message translates to:
-  /// **'Performance'**
+  /// **'Player'**
   String get titlePerformance;
 
   /// No description provided for @labelPowerSaving.
   ///
   /// In en, this message translates to:
-  /// **'Power Saving Mode'**
+  /// **'Battery saver'**
   String get labelPowerSaving;
 
   /// No description provided for @descPowerSaving.
   ///
   /// In en, this message translates to:
-  /// **'Stops the spinning icon animation while a station is playing.'**
+  /// **'Turns off animations.'**
   String get descPowerSaving;
 
   /// No description provided for @titleLanguage.
@@ -259,97 +253,37 @@ abstract class AppLocalizations {
   /// No description provided for @labelSelectLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Select App Language'**
+  /// **'App language'**
   String get labelSelectLanguage;
-
-  /// No description provided for @langAlbanian.
-  ///
-  /// In en, this message translates to:
-  /// **'Albanian'**
-  String get langAlbanian;
-
-  /// No description provided for @langBosnian.
-  ///
-  /// In en, this message translates to:
-  /// **'Bosnian'**
-  String get langBosnian;
-
-  /// No description provided for @langBulgarian.
-  ///
-  /// In en, this message translates to:
-  /// **'Bulgarian'**
-  String get langBulgarian;
-
-  /// No description provided for @langCroatian.
-  ///
-  /// In en, this message translates to:
-  /// **'Croatian'**
-  String get langCroatian;
-
-  /// No description provided for @langGreek.
-  ///
-  /// In en, this message translates to:
-  /// **'Greek'**
-  String get langGreek;
-
-  /// No description provided for @langMacedonian.
-  ///
-  /// In en, this message translates to:
-  /// **'Macedonian'**
-  String get langMacedonian;
-
-  /// No description provided for @langMontenegrin.
-  ///
-  /// In en, this message translates to:
-  /// **'Montenegrin'**
-  String get langMontenegrin;
-
-  /// No description provided for @langSerbian.
-  ///
-  /// In en, this message translates to:
-  /// **'Serbian'**
-  String get langSerbian;
-
-  /// No description provided for @langEnglish.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get langEnglish;
-
-  /// No description provided for @titleChooseRegion.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a Region'**
-  String get titleChooseRegion;
 
   /// No description provided for @titleContent.
   ///
   /// In en, this message translates to:
-  /// **'Content'**
+  /// **'Stations'**
   String get titleContent;
 
   /// No description provided for @labelRefreshStations.
   ///
   /// In en, this message translates to:
-  /// **'Check for new stations'**
+  /// **'Refresh the station list'**
   String get labelRefreshStations;
 
   /// No description provided for @descRefreshStations.
   ///
   /// In en, this message translates to:
-  /// **'Updates the list of radio stations from the server.'**
+  /// **'Picks up newly added stations.'**
   String get descRefreshStations;
 
   /// Refresh result
   ///
   /// In en, this message translates to:
-  /// **'Station list updated! Total: {count}'**
+  /// **'Station list refreshed. Stations: {count}'**
   String msgStationsUpdated(int count);
 
   /// No description provided for @msgStationsUpdateFailed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to update stations. Please try again later.'**
+  /// **'The station list did not refresh. Try again.'**
   String get msgStationsUpdateFailed;
 
   /// No description provided for @titleAppearance.
@@ -397,7 +331,7 @@ abstract class AppLocalizations {
   /// No description provided for @noStationsFound.
   ///
   /// In en, this message translates to:
-  /// **'No stations found'**
+  /// **'No match. Check the name.'**
   String get noStationsFound;
 
   /// No description provided for @favoritesEmpty.
@@ -409,13 +343,13 @@ abstract class AppLocalizations {
   /// No description provided for @msgKeepOneRegion.
   ///
   /// In en, this message translates to:
-  /// **'At least one region must stay enabled.'**
+  /// **'Keep at least one region on.'**
   String get msgKeepOneRegion;
 
   /// No description provided for @msgPlayError.
   ///
   /// In en, this message translates to:
-  /// **'Could not play this station.'**
+  /// **'The station did not start. Try again.'**
   String get msgPlayError;
 
   /// No description provided for @titleAllStations.
@@ -427,7 +361,7 @@ abstract class AppLocalizations {
   /// No description provided for @contentDescriptionClear.
   ///
   /// In en, this message translates to:
-  /// **'Clear'**
+  /// **'Clear search'**
   String get contentDescriptionClear;
 
   /// No description provided for @contentDescriptionFavorite.
@@ -487,13 +421,13 @@ abstract class AppLocalizations {
   /// No description provided for @msgStorageError.
   ///
   /// In en, this message translates to:
-  /// **'Could not save the setting. Try again.'**
+  /// **'That was not saved. Try again.'**
   String get msgStorageError;
 
   /// No description provided for @msgPlaybackInterrupted.
   ///
   /// In en, this message translates to:
-  /// **'Stream interrupted.'**
+  /// **'The connection dropped. Try again.'**
   String get msgPlaybackInterrupted;
 
   /// No description provided for @titleDesign.
@@ -535,13 +469,13 @@ abstract class AppLocalizations {
   /// No description provided for @sleepOff.
   ///
   /// In en, this message translates to:
-  /// **'Off'**
+  /// **'Turn off'**
   String get sleepOff;
 
   /// No description provided for @sleepCloseApp.
   ///
   /// In en, this message translates to:
-  /// **'Close the app'**
+  /// **'Close the app when time is up'**
   String get sleepCloseApp;
 
   /// No description provided for @contentDescriptionPreviousStation.
@@ -565,25 +499,25 @@ abstract class AppLocalizations {
   /// No description provided for @labelCheckForUpdate.
   ///
   /// In en, this message translates to:
-  /// **'Check for the Update'**
+  /// **'Check for a new version'**
   String get labelCheckForUpdate;
 
   /// No description provided for @updateAvailableTitle.
   ///
   /// In en, this message translates to:
-  /// **'New update available'**
+  /// **'A new version is available'**
   String get updateAvailableTitle;
 
   /// Body of the new-update dialog.
   ///
   /// In en, this message translates to:
-  /// **'Version {versionName} is ready to install.'**
+  /// **'New version: {versionName}'**
   String updateAvailableBody(String versionName);
 
   /// No description provided for @updateNow.
   ///
   /// In en, this message translates to:
-  /// **'Install now'**
+  /// **'Download'**
   String get updateNow;
 
   /// No description provided for @updateLater.
@@ -595,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateDownloading.
   ///
   /// In en, this message translates to:
-  /// **'Downloading update'**
+  /// **'Downloading…'**
   String get updateDownloading;
 
   /// No description provided for @msgUpdateUpToDate.
@@ -607,26 +541,20 @@ abstract class AppLocalizations {
   /// No description provided for @msgUpdateFailed.
   ///
   /// In en, this message translates to:
-  /// **'Update check failed'**
+  /// **'Could not check for a new version. Try again.'**
   String get msgUpdateFailed;
 
   /// No description provided for @msgUpdatePermissionNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Allow installing from this app to update'**
+  /// **'Allow Balkan Radio to install apps, then come back here.'**
   String get msgUpdatePermissionNeeded;
 
   /// No description provided for @msgUpdateInstallFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not open the installer. Try again from Settings.'**
+  /// **'The installer did not open. Try again from Settings.'**
   String get msgUpdateInstallFailed;
-
-  /// No description provided for @msgUpdateInstalled.
-  ///
-  /// In en, this message translates to:
-  /// **'Update ready'**
-  String get msgUpdateInstalled;
 
   /// No description provided for @updateInstall.
   ///
@@ -637,7 +565,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelAutoOpenPlayer.
   ///
   /// In en, this message translates to:
-  /// **'Open player automatically'**
+  /// **'Open the player automatically'**
   String get labelAutoOpenPlayer;
 
   /// No description provided for @descAutoOpenPlayer.
@@ -649,14 +577,62 @@ abstract class AppLocalizations {
   /// No description provided for @labelStopButtonX.
   ///
   /// In en, this message translates to:
-  /// **'X instead of stop button'**
+  /// **'X instead of the stop square'**
   String get labelStopButtonX;
 
   /// No description provided for @descStopButtonX.
   ///
   /// In en, this message translates to:
-  /// **'In the app, the notification and the lock screen.'**
+  /// **'In the app, the notification and on the lock screen.'**
   String get descStopButtonX;
+
+  /// No description provided for @searchNotInFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No match in your favorites. Choose “All stations”.'**
+  String get searchNotInFavorites;
+
+  /// No description provided for @searchNotInRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'No match in this region. Choose “All stations”.'**
+  String get searchNotInRegion;
+
+  /// No description provided for @searchMaybeHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No match. Check the name or turn the region on in Settings.'**
+  String get searchMaybeHidden;
+
+  /// No description provided for @labelConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get labelConnecting;
+
+  /// No description provided for @labelLive.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get labelLive;
+
+  /// No description provided for @designAbstract.
+  ///
+  /// In en, this message translates to:
+  /// **'Abstract'**
+  String get designAbstract;
+
+  /// A sleep timer choice
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String sleepMinutes(int minutes);
+
+  /// No description provided for @msgUpdateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not finish. Try again.'**
+  String get msgUpdateDownloadFailed;
 }
 
 class _AppLocalizationsDelegate

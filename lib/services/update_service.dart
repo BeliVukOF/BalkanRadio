@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HttpException;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
@@ -60,6 +61,7 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
   bool _checking = false;
   bool _downloading = false;
   bool _permissionMissing = false;
+  bool _downloadFailed = false;
   int _downloadId = -1;
   int _progress = 0;
   String? _readyPath;
@@ -76,6 +78,9 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
   bool get checking => _checking;
   bool get downloading => _downloading;
   bool get permissionMissing => _permissionMissing;
+
+  /// The last download did not finish; starting a new one clears it.
+  bool get downloadFailed => _downloadFailed;
 
   /// Marks that the app may not install packages yet. The prompt shows the
   /// reason instead of failing silently.
@@ -101,7 +106,7 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> checkAtStartup() async {
     try {
       final update = await fetchUpdate();
-      if (update == null || !update.isNewer) return;
+      if (!update.isNewer) return;
       if (await isSkipped(update)) return;
       _available = update;
       notifyListeners();
@@ -110,30 +115,30 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// Explicit check from Settings: reports every outcome to the caller.
+  /// Explicit check from Settings. Returns null when this is the latest
+  /// version and throws when the check itself failed.
   Future<AppUpdate?> checkNow() async {
     _checking = true;
     notifyListeners();
     try {
       final update = await fetchUpdate();
-      if (update == null || !update.isNewer) return null;
+      if (!update.isNewer) return null;
       _available = update;
       await clearSkip(update);
       return update;
-    } catch (error) {
-      debugPrint('update check failed: $error');
-      return null;
     } finally {
       _checking = false;
       notifyListeners();
     }
   }
 
-  Future<AppUpdate?> fetchUpdate() async {
+  Future<AppUpdate> fetchUpdate() async {
     final response = await http
         .get(Uri.parse(_metaUrl))
         .timeout(const Duration(seconds: 10));
-    if (response.statusCode != 200) return null;
+    if (response.statusCode != 200) {
+      throw HttpException('version.json answered ${response.statusCode}');
+    }
     return AppUpdate.fromJson(
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );
@@ -192,6 +197,7 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     }
     _downloading = true;
+    _downloadFailed = false;
     _available = update;
     _progress = 0;
     _readyPath = null;
@@ -211,6 +217,7 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     } finally {
       _downloading = false;
+      _downloadFailed = _readyPath == null;
       notifyListeners();
     }
   }

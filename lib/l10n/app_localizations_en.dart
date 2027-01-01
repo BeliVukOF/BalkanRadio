@@ -12,13 +12,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Balkan Radio';
 
   @override
-  String get navHeaderSubtitle => 'Ex-Yu Radio Stations';
+  String get navHeaderSubtitle => 'Radio from the Balkans';
 
   @override
-  String get actionSettings => 'Settings';
-
-  @override
-  String get menuAllRegions => 'All Regions';
+  String get menuAllRegions => 'Regions';
 
   @override
   String get menuFavorites => 'Favorites';
@@ -27,7 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuAlbania => 'Albania';
 
   @override
-  String get menuBosnia => 'Bosnia';
+  String get menuBosnia => 'Bosnia and Herzegovina';
 
   @override
   String get menuBulgaria => 'Bulgaria';
@@ -48,7 +45,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuSerbia => 'Serbia';
 
   @override
-  String get nowPlayingDefault => 'Not Playing';
+  String get nowPlayingDefault => 'Nothing is playing';
 
   @override
   String get contentDescriptionPlay => 'Play';
@@ -66,72 +63,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleSettings => 'Settings';
 
   @override
-  String get titleEnabledRegions => 'Enabled Regions';
+  String get titleEnabledRegions => 'Regions in the list';
 
   @override
-  String get titlePerformance => 'Performance';
+  String get titlePerformance => 'Player';
 
   @override
-  String get labelPowerSaving => 'Power Saving Mode';
+  String get labelPowerSaving => 'Battery saver';
 
   @override
-  String get descPowerSaving =>
-      'Stops the spinning icon animation while a station is playing.';
+  String get descPowerSaving => 'Turns off animations.';
 
   @override
   String get titleLanguage => 'Language';
 
   @override
-  String get labelSelectLanguage => 'Select App Language';
+  String get labelSelectLanguage => 'App language';
 
   @override
-  String get langAlbanian => 'Albanian';
+  String get titleContent => 'Stations';
 
   @override
-  String get langBosnian => 'Bosnian';
+  String get labelRefreshStations => 'Refresh the station list';
 
   @override
-  String get langBulgarian => 'Bulgarian';
-
-  @override
-  String get langCroatian => 'Croatian';
-
-  @override
-  String get langGreek => 'Greek';
-
-  @override
-  String get langMacedonian => 'Macedonian';
-
-  @override
-  String get langMontenegrin => 'Montenegrin';
-
-  @override
-  String get langSerbian => 'Serbian';
-
-  @override
-  String get langEnglish => 'English';
-
-  @override
-  String get titleChooseRegion => 'Choose a Region';
-
-  @override
-  String get titleContent => 'Content';
-
-  @override
-  String get labelRefreshStations => 'Check for new stations';
-
-  @override
-  String get descRefreshStations =>
-      'Updates the list of radio stations from the server.';
+  String get descRefreshStations => 'Picks up newly added stations.';
 
   @override
   String msgStationsUpdated(int count) {
-    return 'Station list updated! Total: $count';
+    return 'Station list refreshed. Stations: $count';
   }
 
   @override
   String get msgStationsUpdateFailed =>
-      'Failed to update stations. Please try again later.';
+      'The station list did not refresh. Try again.';
 
   @override
   String get titleAppearance => 'Appearance';
@@ -155,23 +120,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Search stations or regions';
 
   @override
-  String get noStationsFound => 'No stations found';
+  String get noStationsFound => 'No match. Check the name.';
 
   @override
   String get favoritesEmpty =>
       'No favorites yet. Tap the heart next to a station to add it.';
 
   @override
-  String get msgKeepOneRegion => 'At least one region must stay enabled.';
+  String get msgKeepOneRegion => 'Keep at least one region on.';
 
   @override
-  String get msgPlayError => 'Could not play this station.';
+  String get msgPlayError => 'The station did not start. Try again.';
 
   @override
   String get titleAllStations => 'All stations';
 
   @override
-  String get contentDescriptionClear => 'Clear';
+  String get contentDescriptionClear => 'Clear search';
 
   @override
   String get contentDescriptionFavorite => 'Add to favorites';
@@ -205,10 +170,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app is free of charge and provided as is, without any warranty.\n\nAll stations are public internet streams owned by third parties. The app does not host, control or endorse them, and their availability or content may change at any time.\n\nStation lists are updated from the project repository on GitHub. Do not use the app for anything unlawful.';
 
   @override
-  String get msgStorageError => 'Could not save the setting. Try again.';
+  String get msgStorageError => 'That was not saved. Try again.';
 
   @override
-  String get msgPlaybackInterrupted => 'Stream interrupted.';
+  String get msgPlaybackInterrupted => 'The connection dropped. Try again.';
 
   @override
   String get titleDesign => 'Design';
@@ -229,10 +194,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelSleepTimer => 'Sleep timer';
 
   @override
-  String get sleepOff => 'Off';
+  String get sleepOff => 'Turn off';
 
   @override
-  String get sleepCloseApp => 'Close the app';
+  String get sleepCloseApp => 'Close the app when time is up';
 
   @override
   String get contentDescriptionPreviousStation => 'Previous station';
@@ -244,56 +209,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleUpdate => 'App update';
 
   @override
-  String get labelCheckForUpdate => 'Check for the Update';
+  String get labelCheckForUpdate => 'Check for a new version';
 
   @override
-  String get updateAvailableTitle => 'New update available';
+  String get updateAvailableTitle => 'A new version is available';
 
   @override
   String updateAvailableBody(String versionName) {
-    return 'Version $versionName is ready to install.';
+    return 'New version: $versionName';
   }
 
   @override
-  String get updateNow => 'Install now';
+  String get updateNow => 'Download';
 
   @override
   String get updateLater => 'Later';
 
   @override
-  String get updateDownloading => 'Downloading update';
+  String get updateDownloading => 'Downloading…';
 
   @override
   String get msgUpdateUpToDate => 'You have the latest version';
 
   @override
-  String get msgUpdateFailed => 'Update check failed';
+  String get msgUpdateFailed => 'Could not check for a new version. Try again.';
 
   @override
   String get msgUpdatePermissionNeeded =>
-      'Allow installing from this app to update';
+      'Allow Balkan Radio to install apps, then come back here.';
 
   @override
   String get msgUpdateInstallFailed =>
-      'Could not open the installer. Try again from Settings.';
-
-  @override
-  String get msgUpdateInstalled => 'Update ready';
+      'The installer did not open. Try again from Settings.';
 
   @override
   String get updateInstall => 'Install';
 
   @override
-  String get labelAutoOpenPlayer => 'Open player automatically';
+  String get labelAutoOpenPlayer => 'Open the player automatically';
 
   @override
   String get descAutoOpenPlayer =>
       'The full-screen player opens as soon as a station starts.';
 
   @override
-  String get labelStopButtonX => 'X instead of stop button';
+  String get labelStopButtonX => 'X instead of the stop square';
 
   @override
   String get descStopButtonX =>
-      'In the app, the notification and the lock screen.';
+      'In the app, the notification and on the lock screen.';
+
+  @override
+  String get searchNotInFavorites =>
+      'No match in your favorites. Choose “All stations”.';
+
+  @override
+  String get searchNotInRegion =>
+      'No match in this region. Choose “All stations”.';
+
+  @override
+  String get searchMaybeHidden =>
+      'No match. Check the name or turn the region on in Settings.';
+
+  @override
+  String get labelConnecting => 'Connecting…';
+
+  @override
+  String get labelLive => 'LIVE';
+
+  @override
+  String get designAbstract => 'Abstract';
+
+  @override
+  String sleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get msgUpdateDownloadFailed =>
+      'The download did not finish. Try again.';
 }

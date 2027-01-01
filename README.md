@@ -12,10 +12,13 @@ Built with Flutter 3.47 / Dart 3.13, Material 3.
 
 - **Streaming** — 73 public radio streams across Albania, Bosnia, Bulgaria, Croatia, Greece, Macedonia, Montenegro and Serbia
 - **Background playback** — foreground media service with notification controls (`audio_service` + `just_audio`)
+- **Fades** — one second in on play, half a second out on pause, stop and station change
+- **Reconnects** — three quiet attempts when a stream drops, then a message with the reason
 - **Song names** — the current track is shown when the station publishes one (7 stations today: Play, Melodia FM, RadioBoss, My Music Radio, Top Albanian Radio, Otvoreni Live, Otvoreni Chill)
 - **Scrolling title** — a long song name scrolls like a news ticker in the mini player; in the media notification it goes into the title slot, which is the row Android scrolls
 - **Favorites** — pinned to the top of every list, alphabetical inside each group
-- **Search** — by station name or region, in the language of the interface
+- **Search** — by station name or region, in any of the 9 languages, with or without accents ("grcka" finds Grčka)
+- **Picks up where you left off** — the last station waits in the player after a restart
 - **Sleep timer** — 5 to 90 minutes, with an option to close the app when it runs out
 - **In-app update** — checks `version.json` on the repository and hands the downloaded APK to the system installer
 - **Four designs** — Classic, Modern, Cyberpunk and Abstract, each with a light and a dark palette
@@ -23,14 +26,14 @@ Built with Flutter 3.47 / Dart 3.13, Material 3.
 - **Offline cache** — the station list is cached and bundled as a fallback, so the UI opens instantly and works without network
 - **Android Auto** — the station tree is browsable from the car (regions → stations)
 - **Landscape** — the station list and the full player reflow for a short viewport
-- **Accessibility** — every control has a semantic label, contrast is unit-tested (≥ 4.5:1 in both themes)
-- **Honest errors** — a dead or blocked stream shows a message instead of spinning forever
+- **Accessibility** — every control has a semantic label, contrast is unit-tested (≥ 4.5:1 in all eight palettes)
 
 ## Languages
 
 English (source), Serbian, Bosnian, Croatian, Montenegrin, Macedonian, Albanian, Bulgarian, Greek.
 Translations live in `lib/l10n/app_<code>.arb`; the app code stays English and every string is looked up
-through `AppLocalizations`. Serbian resolves to `sr_Latn` so the Latin script matches the strings.
+through `AppLocalizations`. Serbian resolves to `sr_Latn` so the Latin script matches the strings. A phone in any
+other language gets English.
 
 ## Station data (over-the-air update)
 
@@ -87,15 +90,16 @@ Replace `signingConfig` before distributing it anywhere else.
 ```
 lib/
   main.dart                 app shell: theme mode + locale driven by the provider
-  l10n/                     .arb files + generated AppLocalizations
+  l10n/                     .arb files + generated AppLocalizations, language matching
   models/radio_station.dart
   data/
     station_manager.dart    network fetch + offline cache
     station_repository.dart bundled fallback list
+    station_search.dart     accent-free search, region names in every language
     region_preferences.dart all persisted user settings
   providers/radio_provider.dart   playback state, filters, sorting, prefs
   services/
-    audio_handler.dart      AudioService + just_audio bridge
+    audio_handler.dart      AudioService + just_audio bridge, fades, reconnects
     now_playing_service.dart     song names from the stations' own endpoints
     car_browse.dart         Android Auto browse tree
     update_service.dart     checks version.json and downloads the new APK
@@ -115,7 +119,8 @@ flutter analyze
 flutter test
 ```
 
-73 tests across 10 files: the theme contrast, the search focus behaviour, the responsive layout,
+The tests cover the fades and reconnects on a fake clock, the path from a tap to the player, Settings in
+every language, the theme contrast, the search focus behaviour, the responsive layout,
 the mini player, the notification metadata, the Android Auto tree and the update flow.
 
 ## Privacy
@@ -127,8 +132,7 @@ The full privacy policy and terms of service are inside the app (Settings → Le
 
 ## Releases
 
-APKs are published on the [releases page](https://github.com/BeliVukOF/BalkanRadio/releases). The last one is
-**1.3.21** (version code 35).
+APKs are published on the [releases page](https://github.com/BeliVukOF/BalkanRadio/releases).
 
 `./release.sh` does the whole flow: it bumps the version, runs the analyzer and the tests, builds the release
 APK, updates `version.json` with the new size and checksum, commits, pushes, creates the GitHub release and

@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 
 /// The update prompt must never be a dead end.
 ///
-/// A user without the "install unknown apps" permission clicked "Install now"
+/// A user without the "install unknown apps" permission clicked "Download"
 /// and NOTHING happened: no download, no error, no way forward. The permission
 /// was never requested and the reason was never shown. These tests pin the
 /// fix.
@@ -25,6 +25,7 @@ void main() {
   List<MethodCall> mockPlatform({
     bool canInstall = true,
     bool installSucceeds = true,
+    bool downloadFails = false,
   }) {
     final calls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -40,6 +41,7 @@ void main() {
           case 'enqueueDownload':
             return 1;
           case 'downloadStatus':
+            if (downloadFails) return <String, dynamic>{'state': 'failed'};
             return <String, dynamic>{
               'state': 'ok',
               'path': '/sdcard/Download/BalkanRadio-9.9.9.apk',
@@ -96,14 +98,14 @@ void main() {
     final calls = mockPlatform(canInstall: false);
     await pumpDialog(tester, update: update);
 
-    expect(find.text('Install now'), findsOneWidget);
-    await tester.tap(find.text('Install now'));
+    expect(find.text('Download'), findsOneWidget);
+    await tester.tap(find.text('Download'));
     // The permission check and the request are async.
     await tester.pumpAndSettle();
 
     // The dialog must say WHY nothing happened.
     expect(
-      find.textContaining('Allow installing from this app'),
+      find.textContaining('Allow Balkan Radio to install apps'),
       findsWidgets,
       reason: 'the missing install permission is never explained',
     );
@@ -126,7 +128,7 @@ void main() {
     final calls = mockPlatform(canInstall: false);
     final service = await pumpDialog(tester, update: update);
 
-    await tester.tap(find.text('Install now'));
+    await tester.tap(find.text('Download'));
     await tester.pumpAndSettle();
     expect(service.permissionMissing, isTrue);
 
@@ -167,7 +169,7 @@ void main() {
 
     // Get to the "ready to install" state: the download is polled by a timer,
     // so the dialog needs a few frames.
-    await tester.tap(find.text('Install now'));
+    await tester.tap(find.text('Download'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -178,9 +180,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
-      find.textContaining('Could not open the installer'),
+      find.textContaining('The installer did not open'),
       findsOneWidget,
       reason: 'a failed install must be reported',
     );
+  });
+
+  testWidgets('a download that breaks off says so and can be tried again',
+      (tester) async {
+    mockPlatform(downloadFails: true);
+    await pumpDialog(tester, update: update);
+
+    await tester.tap(find.text('Download'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(find.text('The download did not finish. Try again.'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
   });
 }

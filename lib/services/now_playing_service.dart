@@ -60,6 +60,8 @@ class NowPlayingService extends ChangeNotifier {
     _timer?.cancel();
     _timer = null;
     if (streamUrl == null) return;
+    // Whatever was on the last time this station played is over by now.
+    _titles.remove(streamUrl);
     unawaited(_refresh(streamUrl));
     _timer = Timer.periodic(_pollInterval, (_) => _refresh(streamUrl));
   }

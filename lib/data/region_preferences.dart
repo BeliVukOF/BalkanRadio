@@ -50,7 +50,7 @@ class RegionPreferences {
     await (await ready()).setString('app_language', value);
   }
 
-  /// 'classic' | 'modern' | 'cyber' — which UI design the app opens with.
+  /// 'classic' | 'modern' | 'cyber' | 'abstract': which UI design the app opens with.
   /// Values stored by older builds ('bold', and the retired classic UI) fall
   /// back to 'classic', which is the former "new look".
   String get design => switch (_prefs?.getString('design')) {
@@ -78,6 +78,13 @@ class RegionPreferences {
 
   Future<void> setUseStopX(bool value) async {
     await (await ready()).setBool('stop_x', value);
+  }
+
+  /// Stream address of the last station, so the next launch can offer it.
+  String? get lastStation => _prefs?.getString('last_station');
+
+  Future<void> setLastStation(String streamUrl) async {
+    await (await ready()).setString('last_station', streamUrl);
   }
 
   Set<String> get favorites => _prefs?.getStringList('favorites')?.toSet() ?? {};

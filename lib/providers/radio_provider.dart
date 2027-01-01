@@ -1,19 +1,28 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:audio_service/audio_service.dart' show AudioProcessingState;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
 
 import '../data/region_preferences.dart';
 import '../data/station_manager.dart';
 import '../data/station_repository.dart';
+import '../data/station_search.dart';
+import '../l10n/app_locale.dart';
+import '../l10n/app_localizations.dart';
 import '../models/radio_station.dart';
 import '../services/audio_handler.dart';
 import '../services/car_browse.dart';
 import '../services/now_playing_service.dart';
+import '../ui/region_labels.dart';
+
+/// The neighbour of [index] in a list of [length], wrapping around at the ends.
+int stepStationIndex(int index, int step, int length) =>
+    length == 0 ? -1 : ((index < 0 ? 0 : index) + step) % length;
 
 class RadioProvider extends ChangeNotifier {
-  RadioProvider() {
+  /// Tests pass their own [audio]; the app starts the platform service.
+  RadioProvider({RadioAudioHandler? audio}) : _audio = audio {
     _init();
   }
 
@@ -33,11 +42,14 @@ class RadioProvider extends ChangeNotifier {
   RadioStation? _currentStation;
   bool _isLoading = false;
   bool _disposed = false;
-  bool _playPending = false;
+  Future<bool>? _loading;
   Timer? _sleepTimer;
   DateTime? _sleepDeadline;
   bool _sleepClosesApp = false;
-  int _playToken = 0;
+
+  /// The list the current station was picked from: next and previous walk it,
+  /// whatever the listener searches for afterwards.
+  List<RadioStation> _queue = const [];
   String _searchQuery = '';
 
   List<RadioStation> get allStations => _allStations;
@@ -46,7 +58,7 @@ class RadioProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   bool get isPlaying => _audio?.playbackState.value.playing ?? false;
 
-  String? get playbackError => _audio?.error.value;
+  PlaybackProblem? get playbackProblem => _audio?.error.value;
 
   /// The song currently playing, when the station publishes one.
   String? get nowPlayingTitle {
@@ -82,12 +94,15 @@ class RadioProvider extends ChangeNotifier {
   List<String> get enabledRegions =>
       availableRegions.where(prefs.isRegionEnabled).toList();
 
-  bool get isBuffering => switch (_audio?.playbackState.value.processingState) {
+  /// Asked to play, but no sound yet.
+  bool get isConnecting =>
+      isPlaying &&
+      switch (_audio?.playbackState.value.processingState) {
         AudioProcessingState.loading || AudioProcessingState.buffering => true,
         _ => false,
       };
 
-  /// 'classic' | 'bold'
+  /// 'classic' | 'modern' | 'cyber' | 'abstract'
   String get design => prefs.design;
 
   ThemeMode get themeMode => switch (prefs.themeMode) {
@@ -100,11 +115,19 @@ class RadioProvider extends ChangeNotifier {
   Locale? get locale {
     final code = prefs.appLanguage;
     if (code == 'system') return null;
-    // Flutter ships sr (Cyrillic) and sr_Latn; our ARB strings are Latin, so
-    // name the script or Material tooltips come out as "Назад".
-    return code == 'sr'
-        ? const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn')
-        : Locale(code);
+    return code == 'sr' ? serbianLatin : Locale(code);
+  }
+
+  /// The notification, the lock screen and the car speak the app's language.
+  void _translateAudio() {
+    final l10n = lookupAppLocalizations(locale ??
+        resolveSystemLocale(
+          WidgetsBinding.instance.platformDispatcher.locales,
+          appSupportedLocales,
+        ));
+    _audio?.regionName = (region) => regionLabel(l10n, region);
+    _audio?.stopLabel = l10n.contentDescriptionStop;
+    _audio?.refreshControls();
   }
 
   Future<void> _init() async {
@@ -118,20 +141,17 @@ class RadioProvider extends ChangeNotifier {
 
     unawaited(loadStations());
 
-    try {
-      _audio = await initAudioService();
-    } catch (error, stack) {
-      debugPrint('audio init failed: $error\n$stack');
-      _audio = RadioAudioHandler();
-    }
+    _audio ??= await initAudioService();
 
-    // The handler starts with the square stop. Push the stored setting so
-    // the notification and the lock screen match the user's choice from the
-    // very first state, without waiting for a Settings visit.
+    // Push the stored settings, so the very first notification is right.
     _audio!.useStopX = prefs.useStopX;
-    _audio!.refreshControls();
+    _translateAudio();
 
-    _subscriptions.add(_audio!.mediaItem.listen((item) {
+    // Before the first item the stream holds null, which must not wipe the
+    // station remembered from the last launch.
+    _subscriptions.add(
+        _audio!.mediaItem.skipWhile((item) => item == null).listen((item) {
+      if (item != null) unawaited(prefs.setLastStation(item.id));
       _currentStation = item == null
           ? null
           : _allStations.firstWhere(
@@ -148,7 +168,11 @@ class RadioProvider extends ChangeNotifier {
             );
       _notify();
     }));
-    _subscriptions.add(_audio!.playbackState.listen((_) => _notify()));
+    _subscriptions.add(_audio!.playbackState.listen((_) {
+      // Also covers plays from the car, the notification and headphones.
+      nowPlaying.watch(isPlaying ? _currentStation?.streamUrl : null);
+      _notify();
+    }));
     _audio!.error.addListener(_notify);
     nowPlaying.addListener(_pushNowPlayingToNotification);
 
@@ -166,21 +190,20 @@ class RadioProvider extends ChangeNotifier {
 
   /// Shows the cached list straight away, then refreshes from the network.
   /// A region that fails keeps its previous entries: a partial fetch never
-  /// shrinks the list or the cache.
-  Future<bool> loadStations() async {
-    if (_playPending) return false;
-    _playPending = true;
+  /// shrinks the list or the cache. A second call joins the running one.
+  Future<bool> loadStations() =>
+      _loading ??= _loadStations().whenComplete(() => _loading = null);
 
+  Future<bool> _loadStations() async {
+    _isLoading = true;
     try {
       if (_allStations.isEmpty) {
         final cached = await stationManager.cachedStations();
         _allStations = cached != null && cached.isNotEmpty
             ? cached
             : StationRepository.allStations;
-        _notify();
+        _restoreLastStation();
       }
-
-      _isLoading = true;
       _notify();
 
       var refreshed = false;
@@ -194,12 +217,20 @@ class RadioProvider extends ChangeNotifier {
       } catch (error) {
         debugPrint('station refresh failed: $error');
       }
-
-      _isLoading = false;
-      _notify();
       return refreshed;
     } finally {
-      _playPending = false;
+      _isLoading = false;
+      _notify();
+    }
+  }
+
+  /// Puts the station from the last launch in the player, silent, so one tap
+  /// on play brings it back.
+  void _restoreLastStation() {
+    final url = prefs.lastStation;
+    if (url == null || _currentStation != null) return;
+    for (final station in _allStations) {
+      if (station.streamUrl == url) _currentStation = station;
     }
   }
 
@@ -219,7 +250,7 @@ class RadioProvider extends ChangeNotifier {
   List<RadioStation> getFilteredStations({
     String? region,
     bool isFavoritesOnly = false,
-    String Function(String)? regionLabeler,
+    bool useSearch = true,
   }) {
     var list = _allStations.toList();
 
@@ -234,15 +265,13 @@ class RadioProvider extends ChangeNotifier {
       }
     }
 
-    if (_searchQuery.isNotEmpty) {
-      final query = _searchQuery.toLowerCase();
-      list = list.where((s) {
-        if (s.name.toLowerCase().contains(query)) return true;
-        if (s.region.toLowerCase().contains(query)) return true;
-        // Region names on screen are localised ("Grčka"), so search them too.
-        final label = regionLabeler?.call(s.region);
-        return label != null && label.toLowerCase().contains(query);
-      }).toList();
+    final query = plainText(_searchQuery);
+    if (useSearch && query.isNotEmpty) {
+      list = list
+          .where((s) =>
+              plainText(s.name).contains(query) ||
+              regionSearchWords(s.region).contains(query))
+          .toList();
     }
 
     // Favourites on top, then everything else, each group alphabetical.
@@ -269,43 +298,54 @@ class RadioProvider extends ChangeNotifier {
     _notify();
   }
 
-  /// Returns false when the stream could not be opened.
-  Future<bool> playStation(RadioStation station) async {
-    final token = ++_playToken;
+  /// Returns true once the station plays. Returns false when the stream did
+  /// not open, which [playbackProblem] then explains, or when the listener
+  /// picked something else in the meantime.
+  Future<bool> playStation(
+    RadioStation station, {
+    List<RadioStation>? queue,
+  }) async {
+    if (queue != null) _queue = queue;
     _currentStation = station;
-    // Start polling this station's title source. Stations without
-    // one are ignored by the service.
-    nowPlaying.watch(station.streamUrl);
     _notify();
 
     await _audioReady.future;
     try {
-      await _audio!.playStation(station);
-      return true;
+      return await _audio!.playStation(station);
     } catch (error) {
       debugPrint('play failed: $error');
-      // Only clear the station if the user has not switched to another one.
-      if (token == _playToken) {
-        _currentStation = null;
-        _notify();
-      }
       return false;
     }
   }
 
+  /// Plays the station [step] places further in the list the current one came
+  /// from, and wraps around at the ends.
+  Future<void> skip(int step) async {
+    var stations = _queue;
+    if (!stations.contains(_currentStation)) {
+      stations = getFilteredStations(useSearch: false);
+    }
+    final index = stepStationIndex(
+      stations.indexWhere((s) => s == _currentStation),
+      step,
+      stations.length,
+    );
+    if (index >= 0) await playStation(stations[index]);
+  }
+
+  /// While a station is still connecting this calls it off.
   Future<void> togglePlayPause() async {
     await _audioReady.future;
+    final station = _currentStation;
     if (isPlaying) {
       await _audio!.pause();
-    } else if (_currentStation != null) {
-      await _audio!.play();
+    } else if (station != null) {
+      await playStation(station);
     }
   }
 
   Future<void> stop() async {
-    _playToken++;
     _currentStation = null;
-    nowPlaying.watch(null);
     _notify();
     await _audioReady.future;
     await _audio!.stop();
@@ -335,12 +375,20 @@ class RadioProvider extends ChangeNotifier {
       _sleepTimer = Timer(duration, () {
         _sleepTimer = null;
         _sleepDeadline = null;
-        unawaited(stop());
-        if (_sleepClosesApp) SystemNavigator.pop();
-        _notify();
+        unawaited(_goToSleep());
       });
     }
     _notify();
+  }
+
+  Future<void> _goToSleep() async {
+    try {
+      // Leaving the app before the fade is over would cut the sound off.
+      await stop().timeout(const Duration(seconds: 2));
+    } on TimeoutException {
+      debugPrint('stopping took too long');
+    }
+    if (_sleepClosesApp) await SystemNavigator.pop();
   }
 
   Future<void> toggleFavorite(RadioStation station) async {
@@ -406,6 +454,7 @@ class RadioProvider extends ChangeNotifier {
 
   Future<void> setAppLanguage(String code) async {
     await prefs.setAppLanguage(code);
+    _translateAudio();
     _notify();
   }
 
