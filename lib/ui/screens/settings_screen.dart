@@ -341,6 +341,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+    final palette = BoldTheme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,8 +359,11 @@ class _Section extends StatelessWidget {
         ),
         Material(
           color: scheme.surfaceContainer,
-          borderRadius:
-              BorderRadius.circular(BoldTheme.of(context).corners(20)),
+          // The same frame as the cards on the other screens.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(palette.corners(20)),
+            side: palette.frame?.top ?? BorderSide.none,
+          ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [

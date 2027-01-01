@@ -337,7 +337,7 @@ abstract final class BoldTheme {
         // Yellow on a white card needs its outline to be seen at all.
         trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
             states.contains(WidgetState.selected) &&
-                    !(p.brightness == Brightness.light && p.mark != p.accent)
+                    !(p.brightness == Brightness.light && (p.neon || p.abstract))
                 ? Colors.transparent
                 : p.textMuted),
       ),
