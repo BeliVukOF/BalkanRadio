@@ -11,7 +11,7 @@ import '../update_dialog.dart';
 import 'legal_screen.dart';
 
 /// Kept in sync with pubspec.yaml by a unit test (`about version matches pubspec`).
-const String appVersion = '1.3.22';
+const String appVersion = '1.3.23';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

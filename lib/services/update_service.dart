@@ -30,8 +30,8 @@ class AppUpdate {
       );
 
   /// Kept in sync with pubspec.yaml by a unit test.
-  static const String currentVersionName = '1.3.22';
-  static const int currentVersionCode = 36;
+  static const String currentVersionName = '1.3.23';
+  static const int currentVersionCode = 37;
 
   bool get isNewer => versionCode > currentVersionCode;
 
