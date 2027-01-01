@@ -14,7 +14,7 @@ Built with Flutter 3.47 / Dart 3.13, Material 3.
 - **Background playback** — foreground media service with notification controls: previous, play or pause, next and stop (`audio_service` + `just_audio`)
 - **Fades** — one second in on play, half a second out on pause, stop and station change
 - **Reconnects** — three quiet attempts when a stream drops, then a message with the reason
-- **Song names** — the current track is shown when the station publishes one (41 stations today), either inside the audio stream or at the address the station's own website uses
+- **Song names** — the current track is shown when the station publishes one (42 stations today), either inside the audio stream or at the address the station's own website uses
 - **Scrolling title** — a long song name scrolls like a news ticker in the mini player; in the media notification it goes into the title slot, which is the row Android scrolls
 - **Favorites** — pinned to the top of every list, alphabetical inside each group
 - **Search** — by station name or region, in any of the 9 languages, with or without accents ("grcka" finds Grčka)
