@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'l10n/app_locale.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/radio_provider.dart';
 import 'services/update_service.dart';
@@ -32,28 +33,16 @@ class BalkanRadioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RadioProvider>();
-    // Each design has its own light and dark palette; the theme choice picks one.
-    final (light, dark) = switch (provider.design) {
-      'modern' => (BoldTheme.modernLightTheme, BoldTheme.modernDarkTheme),
-      'cyber' => (BoldTheme.cyberLightTheme, BoldTheme.cyberDarkTheme),
-      'abstract' => (BoldTheme.abstractLightTheme, BoldTheme.abstractDarkTheme),
-      _ => (BoldTheme.lightTheme, BoldTheme.darkTheme),
-    };
-
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
-      theme: light,
-      darkTheme: dark,
+      theme: BoldTheme.themeFor(provider.design, Brightness.light),
+      darkTheme: BoldTheme.themeFor(provider.design, Brightness.dark),
       themeMode: provider.themeMode,
       locale: provider.locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: const [
-        ...AppLocalizations.supportedLocales,
-        // sr_Latn has no ARB of its own: it resolves to the Serbian strings by
-        // languageCode and only routes Material tooltips to the Latin bundle.
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: appSupportedLocales,
+      localeListResolutionCallback: resolveSystemLocale,
       // Transparent bars: with 3-button navigation Android otherwise paints an
       // opaque black slab under the app instead of showing its backdrop.
       builder: (context, child) {

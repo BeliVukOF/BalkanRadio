@@ -107,29 +107,22 @@ void main() {
     }
   });
 
-  group('the mini player shows the song instead of LIVE', () {
+  group('the second line', () {
     for (final design in _designs) {
-      testWidgets('$design: the song title replaces LIVE', (tester) async {
+      testWidgets('$design: the song title replaces the region', (tester) async {
         await pumpMini(
           tester,
           design: design,
           songTitle: 'Alan Walker - Darkside',
         );
         expect(find.text('Alan Walker - Darkside'), findsWidgets);
-        expect(find.text('LIVE'), findsNothing);
+        expect(find.text('Serbia'), findsNothing);
       });
 
-      testWidgets('$design: the fallback stays when there is no title',
+      testWidgets('$design: the region stays when there is no title',
           (tester) async {
         await pumpMini(tester, design: design);
-        // While a station plays, the cyber, modern and abstract designs show
-        // LIVE. The classic one shows the region instead. Either way the song
-        // line is empty when the station publishes no title.
-        if (design == 'classic') {
-          expect(find.text('Serbia'), findsWidgets);
-        } else {
-          expect(find.text('LIVE'), findsWidgets);
-        }
+        expect(find.text('Serbia'), findsOneWidget);
       });
     }
   });

@@ -140,6 +140,9 @@ flutter analyze || fail "analyze failed"
 
 step "test"
 flutter test || fail "tests failed"
+# Asks the stations themselves, so a server that is down only warns.
+flutter test test/live/title_sources.dart ||
+  echo "WARNING: some song title addresses failed, see above"
 
 step "build release APK"
 flutter build apk --release || fail "build failed"

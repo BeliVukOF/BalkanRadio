@@ -11,16 +11,11 @@ class AbstractArtwork extends StatelessWidget {
     required this.name,
     required this.size,
     this.radius = 16,
-    this.signal = false,
   });
 
   final String name;
   final double size;
   final double radius;
-
-  /// Player artwork: the fixed "radio signal" composition of the mock (blue
-  /// field, yellow and coral rings, cream core and a cream disc on the corner).
-  final bool signal;
 
   static int _hash(String value) {
     var hash = 0;
@@ -34,81 +29,24 @@ class AbstractArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final seed = _hash(name);
     final motif = seed % 6;
-    if (signal) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const ColoredBox(color: AbstractColors.blue),
-              Positioned(
-                left: size * .17,
-                top: size * .17,
-                child: Container(
-                  width: size * .66,
-                  height: size * .66,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AbstractColors.yellow,
-                      width: size * .07,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: size * .30,
-                top: size * .30,
-                child: Container(
-                  width: size * .40,
-                  height: size * .40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AbstractColors.coral,
-                      width: size * .07,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: size * .43,
-                top: size * .43,
-                child: Container(
-                  width: size * .14,
-                  height: size * .14,
-                  decoration: const BoxDecoration(
-                    color: AbstractColors.cream,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: -size * .07,
-                top: -size * .07,
-                child: Container(
-                  width: size * .26,
-                  height: size * .26,
-                  decoration: const BoxDecoration(
-                    color: AbstractColors.cream,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: size,
         height: size,
-        child: Stack(fit: StackFit.expand, children: _motif(motif, seed)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ..._motif(motif, seed),
+            // Keeps a cream cover visible on the cream page.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: const Color(0x1F000000)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -268,50 +206,4 @@ class _TrianglePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrianglePainter old) => old.color != color;
-}
-
-/// Brand decor of the Abstract design: a coral quarter disc bleeding out of the
-/// top-right corner and a small blue dot beside it.
-class AbstractDecor extends StatelessWidget {
-  const AbstractDecor({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        final w = box.maxWidth;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              right: -w * .10,
-              top: -w * .16,
-              child: Container(
-                width: w * .42,
-                height: w * .42,
-                decoration: const BoxDecoration(
-                  color: AbstractColors.coral,
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(999),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: w * .38,
-              top: w * .13,
-              child: Container(
-                width: w * .07,
-                height: w * .07,
-                decoration: const BoxDecoration(
-                  color: AbstractColors.blue,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }

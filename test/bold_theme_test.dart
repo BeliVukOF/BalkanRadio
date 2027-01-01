@@ -1,3 +1,4 @@
+import 'package:balkan_radio/data/station_manager.dart';
 import 'package:balkan_radio/ui/bold/bold_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,113 +17,55 @@ void main() {
     expect(BoldTheme.monogram('  '), '•');
   });
 
-  test('every station name lands on the same tile every time', () {
-    expect(BoldTheme.tileFor('Radio Dunav'), BoldTheme.tileFor('Radio Dunav'));
-    final used = {
-      for (final name in [
-        'Radio Dunav',
-        'Jadran FM',
-        'Kiss FM',
-        'Art FM',
-        'Play Radio'
-      ])
-        BoldTheme.tileFor(name).first,
-    };
-    expect(used.length, greaterThan(1));
-  });
+  final palettes = {
+    for (final design in ['classic', 'modern', 'cyber', 'abstract'])
+      for (final brightness in Brightness.values)
+        '$design ${brightness.name}': BoldTheme.paletteFor(design, brightness),
+  };
 
-  test('country codes cover all eight regions', () {
-    for (final region in [
-      'Albania',
-      'Bosnia',
-      'Bulgaria',
-      'Croatia',
-      'Greece',
-      'Macedonia',
-      'Montenegro',
-      'Serbia',
-    ]) {
-      expect(BoldTheme.countryCodes[region], isNotNull, reason: region);
-    }
-  });
-
-  test('white text is readable on every tile gradient end', () {
-    for (final tile in BoldTheme.tiles) {
-      for (final color in tile) {
-        expect(contrast(Colors.white, color), greaterThanOrEqualTo(4.5),
-            reason: 'tile $color');
+  test('every region has a colour of its own, readable on its tile', () {
+    for (final MapEntry(key: name, value: palette) in palettes.entries) {
+      final colors = {
+        for (final region in BoldTheme.regions) palette.tileFor(region),
+      };
+      expect(colors, hasLength(StationManager.regions.length), reason: name);
+      for (final color in colors) {
+        final ratio = palette.neon
+            ? contrast(color, palette.surfaceHigh)
+            : contrast(color, Colors.white);
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$name $color');
       }
     }
   });
 
-  test('cyber palette keeps its neon colours distinct and sharp corners', () {
-    for (final palette in [BoldTheme.cyberDark, BoldTheme.cyberLight]) {
-      expect(palette.neon, isTrue);
-      expect(palette.neonA, isNot(palette.neonB));
-      expect(palette.corners(26), 0);
-      expect(palette.frame, isNotNull);
-      expect(palette.shadow, isNotEmpty);
-    }
-    // The bold design keeps its rounded corners and no frames.
-    expect(BoldTheme.dark.corners(26), 26);
-    expect(BoldTheme.dark.frame, isNull);
-
-    // Same station, same neon frame, like the tiles.
-    expect(BoldTheme.neonFor('Radio Dunav'), BoldTheme.neonFor('Radio Dunav'));
-    expect(BoldTheme.neonFor('Jadran FM'), isIn(BoldTheme.neonTiles));
+  test('a region from a newer station list still gets a colour', () {
+    expect(BoldTheme.dark.tileFor('Slovenia'), BoldTheme.tiles.last);
   });
 
-  test('accent and body text are readable in both variants', () {
-    for (final palette in [
-      BoldTheme.dark,
-      BoldTheme.light,
-      BoldTheme.cyberDark,
-      BoldTheme.cyberLight,
-      BoldTheme.modernDark,
-      BoldTheme.modernLight,
-    ]) {
+  test('text, marks and buttons are readable in all eight palettes', () {
+    for (final MapEntry(key: name, value: palette) in palettes.entries) {
       expect(contrast(palette.accent, palette.onAccent),
-          greaterThanOrEqualTo(4.5));
-      expect(contrast(palette.background, palette.text),
-          greaterThanOrEqualTo(4.5));
-      expect(contrast(palette.background, palette.textMuted),
-          greaterThanOrEqualTo(4.5));
-      // Active nav labels sit on the background, not on the accent.
-      expect(contrast(palette.background, palette.highlight),
-          greaterThanOrEqualTo(4.5));
+          greaterThanOrEqualTo(4.5),
+          reason: '$name: label on a filled button');
+      for (final page in [palette.background, palette.surfaceHigh]) {
+        for (final ink in [palette.text, palette.textMuted, palette.mark]) {
+          expect(contrast(page, ink), greaterThanOrEqualTo(4.5),
+              reason: '$name: $ink on $page');
+        }
+      }
     }
+    // The mini player of Abstract is blue, its play button coral.
+    expect(contrast(AbstractColors.blue, AbstractColors.cream),
+        greaterThanOrEqualTo(4.5));
+    expect(contrast(AbstractColors.coral, BoldTheme.abstractDark.onAccent),
+        greaterThanOrEqualTo(4.5));
   });
 
-  test('modern: glass cards over a gradient backdrop, readable orbs', () {
-    for (final palette in [BoldTheme.modernDark, BoldTheme.modernLight]) {
-      expect(palette.modern, isTrue);
-      expect(palette.backdrop, isNotNull);
-      expect(palette.glass.a, lessThan(1)); // frosted, not opaque
-      // Modern pills carry a hairline rim; it must stay subtle, not a frame.
-      final rim = palette.glassFrame;
-      expect(rim, isNotNull);
-      expect(rim!.top.width, lessThanOrEqualTo(1.5));
-      expect(rim.top.color.a, lessThan(0.6)); // translucent pane, not an edge
-      // Body text must clear the worst stop of the backdrop, not the flat one.
-      for (final stop in palette.backdrop!) {
-        expect(contrast(stop, palette.text), greaterThanOrEqualTo(4.5),
-            reason: 'text on $stop');
-        expect(contrast(stop, palette.textMuted), greaterThanOrEqualTo(4.5),
-            reason: 'muted on $stop');
-      }
-      // White glyphs on the play orbs: 3:1 is the bar for graphics.
-      for (final stop in palette.playGradient!) {
-        expect(contrast(Colors.white, stop), greaterThanOrEqualTo(3),
-            reason: 'play glyph on $stop');
-      }
-      // White chip labels are text, so 4.5:1.
-      for (final stop in palette.chipGradient!) {
-        expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5),
-            reason: 'chip label on $stop');
-      }
+  test('only Cyberpunk is square', () {
+    for (final palette in palettes.values) {
+      expect(palette.corners(26), palette.neon ? 0 : 26);
     }
-    // Classic and Cyberpunk have no gradient decorations.
-    expect(BoldTheme.dark.playGradient, isNull);
-    expect(BoldTheme.cyberDark.chipGradient, isNull);
+    expect(BoldTheme.cyberDark.frame, isNotNull);
+    expect(BoldTheme.dark.frame, isNull);
   });
 }

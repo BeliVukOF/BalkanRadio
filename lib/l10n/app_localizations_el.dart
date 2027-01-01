@@ -12,13 +12,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get appName => 'Balkan Radio';
 
   @override
-  String get navHeaderSubtitle => 'Ραδιοφωνικοί Σταθμοί Ex-Yu';
+  String get navHeaderSubtitle => 'Ραδιόφωνο από τα Βαλκάνια';
 
   @override
-  String get actionSettings => 'Ρυθμίσεις';
-
-  @override
-  String get menuAllRegions => 'Όλες οι περιοχές';
+  String get menuAllRegions => 'Περιοχές';
 
   @override
   String get menuFavorites => 'Αγαπημένα';
@@ -48,16 +45,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get menuSerbia => 'Σερβία';
 
   @override
-  String get nowPlayingDefault => 'Δεν αναπαράγεται τίποτα';
+  String get nowPlayingDefault => 'Δεν παίζει τίποτα';
 
   @override
-  String get contentDescriptionPlay => 'Αναπαραγωγή';
+  String get contentDescriptionPlay => 'Παίξε';
 
   @override
   String get contentDescriptionPause => 'Παύση';
 
   @override
-  String get contentDescriptionStop => 'Διακοπή';
+  String get contentDescriptionStop => 'Σταμάτα';
 
   @override
   String get contentDescriptionBack => 'Πίσω';
@@ -66,72 +63,41 @@ class AppLocalizationsEl extends AppLocalizations {
   String get titleSettings => 'Ρυθμίσεις';
 
   @override
-  String get titleEnabledRegions => 'Ενεργοποιημένες περιοχές';
+  String get titleEnabledRegions => 'Περιοχές στη λίστα';
 
   @override
-  String get titlePerformance => 'Απόδοση';
+  String get titlePerformance => 'Αναπαραγωγή';
 
   @override
   String get labelPowerSaving => 'Εξοικονόμηση μπαταρίας';
 
   @override
-  String get descPowerSaving =>
-      'Σταματά το περιστρεφόμενο εικονίδιο όσο παίζει ο σταθμός.';
+  String get descPowerSaving => 'Απενεργοποιεί τα εφέ κίνησης.';
 
   @override
   String get titleLanguage => 'Γλώσσα';
 
   @override
-  String get labelSelectLanguage => 'Επιλογή γλώσσας εφαρμογής';
+  String get labelSelectLanguage => 'Γλώσσα εφαρμογής';
 
   @override
-  String get langAlbanian => 'Αλβανικά';
+  String get titleContent => 'Σταθμοί';
 
   @override
-  String get langBosnian => 'Βοσνιακά';
-
-  @override
-  String get langBulgarian => 'Βουλγαρικά';
-
-  @override
-  String get langCroatian => 'Κροατικά';
-
-  @override
-  String get langGreek => 'Ελληνικά';
-
-  @override
-  String get langMacedonian => 'Μακεδονικά';
-
-  @override
-  String get langMontenegrin => 'Μαυροβουνιακά';
-
-  @override
-  String get langSerbian => 'Σερβικά';
-
-  @override
-  String get langEnglish => 'Αγγλικά';
-
-  @override
-  String get titleChooseRegion => 'Επιλέξτε περιοχή';
-
-  @override
-  String get titleContent => 'Περιεχόμενο';
-
-  @override
-  String get labelRefreshStations => 'Έλεγχος για νέους σταθμούς';
+  String get labelRefreshStations => 'Ανανέωση λίστας σταθμών';
 
   @override
   String get descRefreshStations =>
-      'Ενημερώνει τη λίστα των ραδιοφωνικών σταθμών από τον διακομιστή.';
+      'Φέρνει τους σταθμούς που προστέθηκαν πρόσφατα.';
 
   @override
   String msgStationsUpdated(int count) {
-    return 'Η λίστα σταθμών ενημερώθηκε! Σύνολο: $count';
+    return 'Η λίστα ανανεώθηκε. Σταθμοί: $count';
   }
 
   @override
   String get msgStationsUpdateFailed =>
-      'Αποτυχία ενημέρωσης σταθμών. Παρακαλώ δοκιμάστε ξανά αργότερα.';
+      'Η λίστα σταθμών δεν ανανεώθηκε. Δοκίμασε ξανά.';
 
   @override
   String get titleAppearance => 'Εμφάνιση';
@@ -155,24 +121,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get searchHint => 'Αναζήτηση σταθμών ή περιοχών';
 
   @override
-  String get noStationsFound => 'Δεν βρέθηκαν σταθμοί';
+  String get noStationsFound => 'Κανένα αποτέλεσμα. Έλεγξε το όνομα.';
 
   @override
   String get favoritesEmpty =>
-      'Δεν υπάρχουν αγαπημένα ακόμη. Πατήστε την καρδιά δίπλα σε έναν σταθμό για να τον προσθέσετε.';
+      'Δεν υπάρχουν αγαπημένα ακόμη. Πάτησε την καρδιά δίπλα σε έναν σταθμό για να τον προσθέσεις.';
 
   @override
-  String get msgKeepOneRegion =>
-      'Τουλάχιστον μία περιοχή πρέπει να παραμείνει ενεργή.';
+  String get msgKeepOneRegion => 'Άφησε ενεργή τουλάχιστον μία περιοχή.';
 
   @override
-  String get msgPlayError => 'Δεν ήταν δυνατή η αναπαραγωγή αυτού του σταθμού.';
+  String get msgPlayError => 'Ο σταθμός δεν ξεκίνησε. Δοκίμασε ξανά.';
 
   @override
   String get titleAllStations => 'Όλοι οι σταθμοί';
 
   @override
-  String get contentDescriptionClear => 'Καθαρισμός';
+  String get contentDescriptionClear => 'Καθαρισμός αναζήτησης';
 
   @override
   String get contentDescriptionFavorite => 'Προσθήκη στα αγαπημένα';
@@ -181,7 +146,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contentDescriptionUnfavorite => 'Αφαίρεση από τα αγαπημένα';
 
   @override
-  String get titleLegal => 'Νομικά';
+  String get titleLegal => 'Νομικές πληροφορίες';
 
   @override
   String get privacyPolicy => 'Πολιτική απορρήτου';
@@ -190,7 +155,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get termsOfService => 'Όροι χρήσης';
 
   @override
-  String get titleAbout => 'Σχετικά';
+  String get titleAbout => 'Σχετικά με την εφαρμογή';
 
   @override
   String aboutVersion(String version) {
@@ -206,11 +171,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η εφαρμογή είναι δωρεάν και παρέχεται ως έχει, χωρίς καμία εγγύηση.\n\nΌλοι οι σταθμοί είναι δημόσιες ροές στο διαδίκτυο που ανήκουν σε τρίτους. Η εφαρμογή δεν τους φιλοξενεί, δεν τους ελέγχει και δεν τους υποστηρίζει, και η διαθεσιμότητα ή το περιεχόμενό τους μπορεί να αλλάξει ανά πάσα στιγμή.\n\nΟι λίστες σταθμών ενημερώνονται από το αποθετήριο του έργου στο GitHub. Μην χρησιμοποιείτε την εφαρμογή για παράνομες ενέργειες.';
 
   @override
-  String get msgStorageError =>
-      'Δεν ήταν δυνατή η αποθήκευση της ρύθμισης. Δοκιμάστε ξανά.';
+  String get msgStorageError => 'Δεν αποθηκεύτηκε. Δοκίμασε ξανά.';
 
   @override
-  String get msgPlaybackInterrupted => 'Η ροή διακόπηκε.';
+  String get msgPlaybackInterrupted => 'Η σύνδεση διακόπηκε. Δοκίμασε ξανά.';
 
   @override
   String get titleDesign => 'Σχεδιασμός';
@@ -231,10 +195,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get labelSleepTimer => 'Χρονοδιακόπτης ύπνου';
 
   @override
-  String get sleepOff => 'Ανενεργό';
+  String get sleepOff => 'Απενεργοποίηση';
 
   @override
-  String get sleepCloseApp => 'Κλείσιμο εφαρμογής';
+  String get sleepCloseApp => 'Κλείσιμο της εφαρμογής όταν λήξει ο χρόνος';
 
   @override
   String get contentDescriptionPreviousStation => 'Προηγούμενος σταθμός';
@@ -246,41 +210,38 @@ class AppLocalizationsEl extends AppLocalizations {
   String get titleUpdate => 'Ενημέρωση εφαρμογής';
 
   @override
-  String get labelCheckForUpdate => 'Έλεγχος ενημέρωσης';
+  String get labelCheckForUpdate => 'Έλεγχος για νέα έκδοση';
 
   @override
-  String get updateAvailableTitle => 'Διαθέσιμη νέα ενημέρωση';
+  String get updateAvailableTitle => 'Υπάρχει νέα έκδοση';
 
   @override
   String updateAvailableBody(String versionName) {
-    return 'Η έκδοση $versionName είναι έτοιμη για εγκατάσταση.';
+    return 'Νέα έκδοση: $versionName';
   }
 
   @override
-  String get updateNow => 'Εγκατάσταση τώρα';
+  String get updateNow => 'Λήψη';
 
   @override
   String get updateLater => 'Αργότερα';
 
   @override
-  String get updateDownloading => 'Λήψη ενημέρωσης';
+  String get updateDownloading => 'Γίνεται λήψη…';
 
   @override
   String get msgUpdateUpToDate => 'Έχεις την πιο πρόσφατη έκδοση';
 
   @override
-  String get msgUpdateFailed => 'Ο έλεγχος ενημέρωσης απέτυχε';
+  String get msgUpdateFailed => 'Ο έλεγχος δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
 
   @override
   String get msgUpdatePermissionNeeded =>
-      'Επίτρεψε την εγκατάσταση από αυτήν την εφαρμογή για ενημέρωση';
+      'Επίτρεψε στο Balkan Radio να εγκαθιστά εφαρμογές και γύρισε εδώ.';
 
   @override
   String get msgUpdateInstallFailed =>
-      'Ο εγκαταστάτης δεν άνοιξε. Δοκιμάστε ξανά από τις Ρυθμίσεις.';
-
-  @override
-  String get msgUpdateInstalled => 'Η ενημέρωση είναι έτοιμη';
+      'Η εγκατάσταση δεν άνοιξε. Δοκίμασε ξανά από τις Ρυθμίσεις.';
 
   @override
   String get updateInstall => 'Εγκατάσταση';
@@ -293,9 +254,39 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το πλέιερ πλήρους οθόνης ανοίγει μόλις ξεκινήσει ο σταθμός.';
 
   @override
-  String get labelStopButtonX => 'X αντί για το κουμπί διακοπής';
+  String get labelStopButtonX => 'X αντί για το τετράγωνο διακοπής';
 
   @override
   String get descStopButtonX =>
       'Στην εφαρμογή, στην ειδοποίηση και στην κλειδωμένη οθόνη.';
+
+  @override
+  String get searchNotInFavorites =>
+      'Κανένα αποτέλεσμα στα αγαπημένα. Διάλεξε «Όλοι οι σταθμοί».';
+
+  @override
+  String get searchNotInRegion =>
+      'Κανένα αποτέλεσμα σε αυτή την περιοχή. Διάλεξε «Όλοι οι σταθμοί».';
+
+  @override
+  String get searchMaybeHidden =>
+      'Κανένα αποτέλεσμα. Έλεγξε το όνομα ή ενεργοποίησε την περιοχή στις Ρυθμίσεις.';
+
+  @override
+  String get labelConnecting => 'Σύνδεση…';
+
+  @override
+  String get labelLive => 'ΖΩΝΤΑΝΑ';
+
+  @override
+  String get designAbstract => 'Αφηρημένο';
+
+  @override
+  String sleepMinutes(int minutes) {
+    return '$minutes λεπτά';
+  }
+
+  @override
+  String get msgUpdateDownloadFailed =>
+      'Η λήψη δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
 }

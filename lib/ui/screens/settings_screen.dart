@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_locale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/update_service.dart';
+import '../bold/bold_theme.dart';
 import '../region_labels.dart';
 import '../update_dialog.dart';
 import 'legal_screen.dart';
 
 /// Kept in sync with pubspec.yaml by a unit test (`about version matches pubspec`).
-const String appVersion = '1.3.22';
+const String appVersion = '1.3.23';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -47,19 +49,14 @@ class SettingsScreen extends StatelessWidget {
             children: [
               for (final option in const ['classic', 'modern', 'cyber', 'abstract'])
                 ListTile(
-                  leading: Icon(switch (option) {
-                    'classic' => Icons.palette_outlined,
-                    'modern' => Icons.bolt_outlined,
-                    'cyber' => Icons.grid_on,
-                    _ => Icons.category_outlined,
-                  }),
-                  // Brand names, identical in every language: no l10n key needed.
+                  leading: _DesignSwatch(option),
                   title: Text(switch (option) {
                     'classic' => l10n.designClassic,
                     'modern' => l10n.designModern,
                     'cyber' => l10n.designCyber,
-                    _ => 'Abstract',
+                    _ => l10n.designAbstract,
                   }),
+                  selected: provider.design == option,
                   trailing: provider.design == option ? const Icon(Icons.check) : null,
                   onTap: () => _guard(context, () => provider.setDesign(option)),
                 ),
@@ -103,6 +100,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               SwitchListTile(
                 title: Text(l10n.labelPowerSaving),
+                subtitle: Text(l10n.descPowerSaving),
                 value: provider.prefs.isPowerSavingEnabled,
                 onChanged: (value) =>
                     _guard(context, () => provider.setPowerSavingEnabled(value)),
@@ -195,7 +193,14 @@ class SettingsScreen extends StatelessWidget {
     final service = context.read<UpdateService>();
     final messenger = ScaffoldMessenger.of(context);
 
-    final update = await service.checkNow();
+    final AppUpdate? update;
+    try {
+      update = await service.checkNow();
+    } catch (error) {
+      debugPrint('update check failed: $error');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.msgUpdateFailed)));
+      return;
+    }
     if (!context.mounted) return;
 
     if (update == null) {
@@ -236,18 +241,8 @@ class SettingsScreen extends StatelessWidget {
         ThemeMode.system => l10n.themeSystem,
       };
 
-  static String _languageLabel(AppLocalizations l10n, String code) => switch (code) {
-        'system' => l10n.languageSystem,
-        'sr' => l10n.langSerbian,
-        'bs' => l10n.langBosnian,
-        'hr' => l10n.langCroatian,
-        'cnr' => l10n.langMontenegrin,
-        'mk' => l10n.langMacedonian,
-        'sq' => l10n.langAlbanian,
-        'bg' => l10n.langBulgarian,
-        'el' => l10n.langGreek,
-        _ => l10n.langEnglish,
-      };
+  static String _languageLabel(AppLocalizations l10n, String code) =>
+      languageNames[code] ?? l10n.languageSystem;
 
   Future<void> _pickTheme(BuildContext context, RadioProvider provider) async {
     final l10n = AppLocalizations.of(context);
@@ -273,13 +268,12 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _pickLanguage(BuildContext context, RadioProvider provider) async {
     final l10n = AppLocalizations.of(context);
-    const codes = ['system', 'en', 'sr', 'bs', 'hr', 'cnr', 'mk', 'sq', 'bg', 'el'];
     final selected = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
         title: Text(l10n.labelSelectLanguage),
         children: [
-          for (final code in codes)
+          for (final code in ['system', ...languageNames.keys])
             ListTile(
               title: Text(_languageLabel(l10n, code)),
               selected: code == provider.prefs.appLanguage,
@@ -296,6 +290,47 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
+/// A small sample of the design: its page, an accent button and its text.
+class _DesignSwatch extends StatelessWidget {
+  const _DesignSwatch(this.design);
+
+  final String design;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = BoldTheme.paletteFor(design, Theme.of(context).brightness);
+    final own = BoldTheme.of(context);
+    final shape = palette.neon ? BoxShape.rectangle : BoxShape.circle;
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: palette.background,
+        border: Border.all(
+          color: palette.neon ? palette.edge : own.text.withValues(alpha: 0.24),
+        ),
+        borderRadius: BorderRadius.circular(palette.corners(10)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(color: palette.accent, shape: shape),
+          ),
+          const SizedBox(width: 3),
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: palette.mark, shape: shape),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});
 
@@ -306,23 +341,29 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+    final palette = BoldTheme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(6, 16, 6, 8),
-          child: Text(
-            title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-              letterSpacing: 0.6,
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
         ),
         Material(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(20),
+          // The same frame as the cards on the other screens.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(palette.corners(20)),
+            side: palette.frame?.top ?? BorderSide.none,
+          ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [

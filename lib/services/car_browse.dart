@@ -14,8 +14,9 @@ const String _regionPrefix = 'region:';
 /// Pure function, so the tree can be tested without a platform audio player.
 List<MediaItem> carBrowseChildren(
   String parentMediaId,
-  List<RadioStation> stations,
-) {
+  List<RadioStation> stations, {
+  String Function(String region) regionName = _asIs,
+}) {
   if (parentMediaId == carRootId) {
     final present = {for (final s in stations) s.region.toLowerCase()};
     return [
@@ -23,7 +24,7 @@ List<MediaItem> carBrowseChildren(
         if (present.contains(region))
           MediaItem(
             id: '$_regionPrefix$region',
-            title: _title(region),
+            title: regionName(_title(region)),
             playable: false,
           ),
     ];
@@ -32,7 +33,8 @@ List<MediaItem> carBrowseChildren(
     final region = parentMediaId.substring(_regionPrefix.length);
     return [
       for (final station in stations)
-        if (station.region.toLowerCase() == region) carStationItem(station),
+        if (station.region.toLowerCase() == region)
+          carStationItem(station, regionName: regionName),
     ];
   }
   return const [];
@@ -51,7 +53,11 @@ const String appDisplayName = 'Balkan Radio';
 ///
 /// A station that publishes no song keeps the station name in `title` and
 /// the app name in `artist`, so "Balkan Radio" is still visible.
-MediaItem carStationItem(RadioStation station, {String? nowPlaying}) {
+MediaItem carStationItem(
+  RadioStation station, {
+  String? nowPlaying,
+  String Function(String region) regionName = _asIs,
+}) {
   final song = (nowPlaying == null || nowPlaying.isEmpty) ? null : nowPlaying;
   return MediaItem(
     id: station.streamUrl,
@@ -59,10 +65,12 @@ MediaItem carStationItem(RadioStation station, {String? nowPlaying}) {
     // The lock screen media panel prefers DISPLAY_TITLE over TITLE for the
     // song line, so the same song goes into both.
     displayTitle: song ?? station.name,
-    album: station.region,
+    album: regionName(station.region),
     artist: song == null ? appDisplayName : station.name,
     playable: true,
   );
 }
 
 String _title(String region) => region[0].toUpperCase() + region.substring(1);
+
+String _asIs(String region) => region;

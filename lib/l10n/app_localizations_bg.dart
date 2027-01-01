@@ -12,22 +12,19 @@ class AppLocalizationsBg extends AppLocalizations {
   String get appName => 'Balkan Radio';
 
   @override
-  String get navHeaderSubtitle => 'Ex-Yu Радиостанции';
+  String get navHeaderSubtitle => 'Радиостанции от Балканите';
 
   @override
-  String get actionSettings => 'Настройки';
+  String get menuAllRegions => 'Региони';
 
   @override
-  String get menuAllRegions => 'Всички региони';
-
-  @override
-  String get menuFavorites => 'Любими станции';
+  String get menuFavorites => 'Любими';
 
   @override
   String get menuAlbania => 'Албания';
 
   @override
-  String get menuBosnia => 'БиХ';
+  String get menuBosnia => 'Босна и Херцеговина';
 
   @override
   String get menuBulgaria => 'България';
@@ -48,7 +45,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get menuSerbia => 'Сърбия';
 
   @override
-  String get nowPlayingDefault => 'В момента не звучи нищо';
+  String get nowPlayingDefault => 'В момента нищо не свири';
 
   @override
   String get contentDescriptionPlay => 'Пусни';
@@ -66,72 +63,40 @@ class AppLocalizationsBg extends AppLocalizations {
   String get titleSettings => 'Настройки';
 
   @override
-  String get titleEnabledRegions => 'Активирани региони';
+  String get titleEnabledRegions => 'Региони в списъка';
 
   @override
-  String get titlePerformance => 'Производителност';
+  String get titlePerformance => 'Плейър';
 
   @override
-  String get labelPowerSaving => 'Режим на пестене на енергия';
+  String get labelPowerSaving => 'Пестене на батерията';
 
   @override
-  String get descPowerSaving =>
-      'Спира анимацията на въртене на иконата, докато станцията свири.';
+  String get descPowerSaving => 'Изключва анимациите.';
 
   @override
   String get titleLanguage => 'Език';
 
   @override
-  String get labelSelectLanguage => 'Изберете език на приложението';
+  String get labelSelectLanguage => 'Език на приложението';
 
   @override
-  String get langAlbanian => 'Албански';
+  String get titleContent => 'Станции';
 
   @override
-  String get langBosnian => 'Босненски';
+  String get labelRefreshStations => 'Обнови списъка със станции';
 
   @override
-  String get langBulgarian => 'Български';
-
-  @override
-  String get langCroatian => 'Хърватски';
-
-  @override
-  String get langGreek => 'Гръцки';
-
-  @override
-  String get langMacedonian => 'Македонски';
-
-  @override
-  String get langMontenegrin => 'Черногорски';
-
-  @override
-  String get langSerbian => 'Сръбски';
-
-  @override
-  String get langEnglish => 'Английски';
-
-  @override
-  String get titleChooseRegion => 'Изберете регион';
-
-  @override
-  String get titleContent => 'Съдържание';
-
-  @override
-  String get labelRefreshStations => 'Проверка за нови станции';
-
-  @override
-  String get descRefreshStations =>
-      'Актуализира списъка с радиостанции от сървъра.';
+  String get descRefreshStations => 'Изтегля новодобавените станции.';
 
   @override
   String msgStationsUpdated(int count) {
-    return 'Списъкът със станции е актуализиран! Общо: $count';
+    return 'Списъкът е обновен. Брой станции: $count';
   }
 
   @override
   String get msgStationsUpdateFailed =>
-      'Неуспешна актуализация на станциите. Моля, опитайте отново по-късно.';
+      'Списъкът със станции не се обнови. Опитай отново.';
 
   @override
   String get titleAppearance => 'Изглед';
@@ -155,23 +120,23 @@ class AppLocalizationsBg extends AppLocalizations {
   String get searchHint => 'Търсене на станции или региони';
 
   @override
-  String get noStationsFound => 'Няма намерени станции';
+  String get noStationsFound => 'Няма резултати. Провери името.';
 
   @override
   String get favoritesEmpty =>
-      'Все още няма любими. Докоснете сърцето до станция, за да я добавите.';
+      'Все още няма любими. Докосни сърцето до станция, за да я добавиш.';
 
   @override
-  String get msgKeepOneRegion => 'Поне един регион трябва да остане активиран.';
+  String get msgKeepOneRegion => 'Остави включен поне един регион.';
 
   @override
-  String get msgPlayError => 'Тази станция не може да бъде пусната.';
+  String get msgPlayError => 'Станцията не тръгна. Опитай отново.';
 
   @override
   String get titleAllStations => 'Всички станции';
 
   @override
-  String get contentDescriptionClear => 'Изчисти';
+  String get contentDescriptionClear => 'Изчисти търсенето';
 
   @override
   String get contentDescriptionFavorite => 'Добави в любими';
@@ -180,7 +145,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get contentDescriptionUnfavorite => 'Премахни от любими';
 
   @override
-  String get titleLegal => 'Правно';
+  String get titleLegal => 'Правна информация';
 
   @override
   String get privacyPolicy => 'Политика за поверителност';
@@ -189,7 +154,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get termsOfService => 'Условия за ползване';
 
   @override
-  String get titleAbout => 'Относно';
+  String get titleAbout => 'За приложението';
 
   @override
   String aboutVersion(String version) {
@@ -205,17 +170,16 @@ class AppLocalizationsBg extends AppLocalizations {
       'Приложението е безплатно и се предоставя във вида, в който е, без каквато и да е гаранция.\n\nВсички станции са публични интернет потоци, собственост на трети страни. Приложението не ги хоства, не ги контролира и не ги подкрепя, а тяхната достъпност и съдържание могат да се променят по всяко време.\n\nСписъците със станции се актуализират от хранилището на проекта в GitHub. Не използвайте приложението за незаконни действия.';
 
   @override
-  String get msgStorageError =>
-      'Настройката не може да бъде запазена. Опитайте отново.';
+  String get msgStorageError => 'Промяната не се запази. Опитай отново.';
 
   @override
-  String get msgPlaybackInterrupted => 'Потокът е прекъснат.';
+  String get msgPlaybackInterrupted => 'Връзката прекъсна. Опитай отново.';
 
   @override
   String get titleDesign => 'Дизайн';
 
   @override
-  String get designClassic => 'Класичен';
+  String get designClassic => 'Класика';
 
   @override
   String get designCyber => 'Cyberpunk';
@@ -233,7 +197,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sleepOff => 'Изключи';
 
   @override
-  String get sleepCloseApp => 'Затвори приложението';
+  String get sleepCloseApp => 'Затвори приложението, когато времето изтече';
 
   @override
   String get contentDescriptionPreviousStation => 'Предишна станция';
@@ -245,56 +209,83 @@ class AppLocalizationsBg extends AppLocalizations {
   String get titleUpdate => 'Актуализиране на приложението';
 
   @override
-  String get labelCheckForUpdate => 'Провери за актуализация';
+  String get labelCheckForUpdate => 'Провери за нова версия';
 
   @override
-  String get updateAvailableTitle => 'Има нова актуализация';
+  String get updateAvailableTitle => 'Има нова версия';
 
   @override
   String updateAvailableBody(String versionName) {
-    return 'Версия $versionName е готова за инсталиране.';
+    return 'Нова версия: $versionName';
   }
 
   @override
-  String get updateNow => 'Инсталирай сега';
+  String get updateNow => 'Изтегли';
 
   @override
   String get updateLater => 'По-късно';
 
   @override
-  String get updateDownloading => 'Изтегляне на актуализацията';
+  String get updateDownloading => 'Изтегляне…';
 
   @override
   String get msgUpdateUpToDate => 'Имаш най-новата версия';
 
   @override
-  String get msgUpdateFailed => 'Проверката за актуализация се провали';
+  String get msgUpdateFailed => 'Проверката не успя. Опитай отново.';
 
   @override
   String get msgUpdatePermissionNeeded =>
-      'Разреши инсталиране от това приложение, за да се актуализира';
+      'Разреши на Balkan Radio да инсталира приложения, после се върни тук.';
 
   @override
   String get msgUpdateInstallFailed =>
-      'Инсталаторът не се отвори. Опитайте отново от Настройки.';
+      'Инсталацията не се отвори. Опитай отново от Настройки.';
 
   @override
-  String get msgUpdateInstalled => 'Актуализацията е готова';
+  String get updateInstall => 'Инсталирай';
 
   @override
-  String get updateInstall => 'Инсталиране';
-
-  @override
-  String get labelAutoOpenPlayer => 'Автоматично отваряне на плейъра';
+  String get labelAutoOpenPlayer => 'Отваряй плейъра автоматично';
 
   @override
   String get descAutoOpenPlayer =>
-      'Плейърът на цял екран се отваря веднага щом станцията започне.';
+      'Плейърът се отваря на цял екран, щом станцията тръгне.';
 
   @override
-  String get labelStopButtonX => 'X вместо бутона за спиране';
+  String get labelStopButtonX => 'X вместо квадратчето за спиране';
 
   @override
   String get descStopButtonX =>
       'В приложението, в известието и на заключения екран.';
+
+  @override
+  String get searchNotInFavorites =>
+      'Няма резултати в любимите. Избери „Всички станции“.';
+
+  @override
+  String get searchNotInRegion =>
+      'Няма резултати за този регион. Избери „Всички станции“.';
+
+  @override
+  String get searchMaybeHidden =>
+      'Няма резултати. Провери името или включи региона в Настройки.';
+
+  @override
+  String get labelConnecting => 'Свързване…';
+
+  @override
+  String get labelLive => 'НА ЖИВО';
+
+  @override
+  String get designAbstract => 'Абстракт';
+
+  @override
+  String sleepMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String get msgUpdateDownloadFailed =>
+      'Изтеглянето не завърши. Опитай отново.';
 }

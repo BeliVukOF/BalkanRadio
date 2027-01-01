@@ -3,9 +3,7 @@
 /// artwork (640px): dot r=35.5 at centre, arcs at r=102 and r=180, both stroked
 /// 36 wide, i.e. dot radius = stroke width, arc radii = 2.9x and 5.1x the dot.
 ///
-/// Colours come from the active [BoldPalette], never hardcoded: the logo was
-/// drawn against the Bold dark theme (#FF6A45 accent on #0B1020), so reading
-/// `palette.accent` keeps it on-brand in Cyberpunk, Modern and Abstract too.
+/// Colours come from the active [BoldPalette], so the mark fits every design.
 library;
 
 import 'dart:math' as math;
@@ -33,8 +31,10 @@ class BrandMarkPainter extends CustomPainter {
     const outerR = 0.282; // 180.2 / 640
     const stroke = dotR * 2; // 36 / 640 measured
 
-    final dot = Offset(size.width * 0.3755, size.height * 0.6211);
-    final unit = math.min(size.width, size.height);
+    // The artwork has wide empty margins. Only the square around the symbol is
+    // drawn, so the mark lines up with the text next to it.
+    final unit = math.min(size.width, size.height) / 0.46;
+    final dot = Offset(unit * (0.3755 - 0.28), unit * (0.6211 - 0.26));
 
     canvas.drawCircle(dot, unit * dotR, Paint()..color = color);
 
@@ -65,6 +65,15 @@ class BrandMarkPainter extends CustomPainter {
       old.color != color || old.onColor != onColor;
 }
 
+/// Page titles: the same in every header.
+TextStyle boldTitleStyle(BoldPalette palette, double fontSize) => TextStyle(
+      color: palette.text,
+      fontSize: fontSize,
+      fontWeight: palette.neon ? FontWeight.w900 : FontWeight.w800,
+      letterSpacing: palette.neon ? 0 : -1,
+      height: 1.1,
+    );
+
 /// The brand symbol on its own, sized to [size].
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});
@@ -78,7 +87,7 @@ class BrandMark extends StatelessWidget {
       dimension: size,
       child: CustomPaint(
         painter: BrandMarkPainter(
-          color: palette.accent,
+          color: palette.mark,
           onColor: palette.text,
         ),
       ),
@@ -96,8 +105,8 @@ class BrandLockup extends StatelessWidget {
   const BrandLockup({
     super.key,
     required this.label,
-    this.markSize = 38,
-    this.fontSize = 34,
+    this.markSize = 32,
+    this.fontSize = 30,
   });
 
   final String label;
@@ -115,15 +124,10 @@ class BrandLockup extends StatelessWidget {
         SizedBox(width: markSize * 0.32),
         Flexible(
           child: Text(
-            label,
+            palette.neon ? label.toUpperCase() : label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: palette.text,
-              fontSize: fontSize,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -1,
-            ),
+            style: boldTitleStyle(palette, fontSize),
           ),
         ),
       ],

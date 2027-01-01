@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "stations": [
+    {"station": "Top Albanian Radio, My Music Radio", "match": "live.top-media.al/", "type": "icecast", "url": "https://live.top-media.al/status-json.xsl"},
+    {"station": "RadioBoss", "match": "168.119.74.185:8150/", "type": "icecast", "url": "http://168.119.74.185:8150/status-json.xsl"},
+    {"station": "Otvoreni Live", "match": "stream.otvoreni.hr/otvoreni", "type": "json", "url": "https://otvoreni.hr/umbraco/Surface/NowPlayingSurface/GetNowPlaying?stream=otvoreni", "artist": "artist", "title": "title"},
+    {"station": "Otvoreni Chill", "match": "stream.otvoreni.hr/chill", "type": "json", "url": "https://otvoreni.hr/umbraco/Surface/NowPlayingSurface/GetNowPlaying?stream=chill", "artist": "artist", "title": "title"},
+    {"station": "Melodia FM", "match": "stream.rcs.revma.com/8tdwa6ez1duvv", "type": "json", "url": "https://radiomelodia.gr/api/nowonair/", "artist": "artist", "title": "title"},
+    {"station": "Radio S 1", "match": "stream.radios.rs:9000/", "type": "json", "url": "https://www.radios.rs/includes/get/now-playing-json.php?radio=s1", "artist": "artist", "title": "song"},
+    {"station": "Radio S 2", "match": "stream.radios.rs:9002/", "type": "json", "url": "https://www.radios.rs/includes/get/now-playing-json.php?radio=s2", "artist": "artist", "title": "song"},
+    {"station": "Radio S 3", "match": "stream.radios.rs:9004/", "type": "json", "url": "https://www.radios.rs/includes/get/now-playing-json.php?radio=s3", "artist": "artist", "title": "song"},
+    {"station": "Radio S 4", "match": "stream.radios.rs:9006/", "type": "json", "url": "https://www.radios.rs/includes/get/now-playing-json.php?radio=s4", "artist": "artist", "title": "song"},
+    {"station": "Radio S ExYu", "match": "stream.radios.rs:9042/", "type": "json", "url": "https://www.radios.rs/includes/get/now-playing-json.php?radio=s_ex_yu", "artist": "artist", "title": "song"},
+    {"station": "Radio S1 (Montenegro)", "match": "stream.radios.rs:9008/", "type": "json", "url": "https://www.radios.rs/includes/get/now-playing-json.php?radio=s1_cg", "artist": "artist", "title": "song"},
+    {"station": "Naxi FM", "match": "naxi128.streaming.rs:9152/", "type": "json", "url": "https://firestore.googleapis.com/v1/projects/naxiproject/databases/(default)/documents/now_playing/naxi", "artist": "fields.now_playing_json.stringValue.now_playing.artist", "title": "fields.now_playing_json.stringValue.now_playing.title"},
+    {"station": "Kiss FM", "match": "kissfm.live24.gr/", "type": "html", "url": "https://www.kiss929.gr/on-air/last-played", "artist": "data-type=[\"']np-artist[\"'][^>]*>([^<]*)<", "title": "data-type=[\"']np-title[\"'][^>]*>([^<]*)<"},
+    {"station": "Life Radio", "match": "liferadio.ddns.net:8000/", "type": "json", "url": "https://radio.life.com.mk:10443/api/nowplaying/life_radio", "artist": "now_playing.song.artist", "title": "now_playing.song.title"},
+    {"station": "BG Veselina", "match": "bss1.neterra.tv/veselina/", "type": "json", "url": "https://www.radioveselina.bg/vitosha/song.php", "artist": "performer", "title": "name"},
+    {"station": "Banovina Light", "match": "radio-banovina.hr:7008/", "type": "stream", "titleFirst": true},
+    {"station": "Laganini FM", "match": "cast5.asurahosting.com/proxy/soundset/", "type": "none"}
+  ],
+  "notSongs": [
+    "antenna5 radio network",
+    "radio maria macedonia\\b.*",
+    "jagodina 91,9 fm\\b.*",
+    "stil radio\\b.*",
+    "music spot\\b.*",
+    "instaliraj play radio\\b.*",
+    ".*\\| top radio",
+    "(.* - )?not available right now",
+    "unknown( - unknown)?"
+  ]
+}

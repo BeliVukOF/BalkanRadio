@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// All user settings. Reads fall back to defaults until storage answers, and
@@ -10,7 +12,28 @@ class RegionPreferences {
   static Future<SharedPreferences> ready() async {
     final cached = _prefs;
     if (cached != null) return cached;
-    return _prefs = await SharedPreferences.getInstance();
+    final prefs = _prefs = await SharedPreferences.getInstance();
+    _followMovedStations(prefs);
+    return prefs;
+  }
+
+  /// Stations that were listed twice, and the address that stayed.
+  static const _moved = {
+    // "Pink Rock" was Rock Radio on its former owner's server.
+    'https://edge9.pink.rs/rockstream':
+        'https://streaming.tdiradio.com/rockradio.mp3',
+  };
+
+  /// Favorites and the last station are stored by address, so they would
+  /// vanish together with the old one.
+  static void _followMovedStations(SharedPreferences prefs) {
+    final favorites = prefs.getStringList('favorites') ?? const [];
+    if (favorites.any(_moved.containsKey)) {
+      unawaited(prefs.setStringList('favorites',
+          {for (final url in favorites) _moved[url] ?? url}.toList()));
+    }
+    final last = _moved[prefs.getString('last_station')];
+    if (last != null) unawaited(prefs.setString('last_station', last));
   }
 
   static Future<void> init() async {
@@ -50,7 +73,7 @@ class RegionPreferences {
     await (await ready()).setString('app_language', value);
   }
 
-  /// 'classic' | 'modern' | 'cyber' — which UI design the app opens with.
+  /// 'classic' | 'modern' | 'cyber' | 'abstract': which UI design the app opens with.
   /// Values stored by older builds ('bold', and the retired classic UI) fall
   /// back to 'classic', which is the former "new look".
   String get design => switch (_prefs?.getString('design')) {
@@ -78,6 +101,13 @@ class RegionPreferences {
 
   Future<void> setUseStopX(bool value) async {
     await (await ready()).setBool('stop_x', value);
+  }
+
+  /// Stream address of the last station, so the next launch can offer it.
+  String? get lastStation => _prefs?.getString('last_station');
+
+  Future<void> setLastStation(String streamUrl) async {
+    await (await ready()).setString('last_station', streamUrl);
   }
 
   Set<String> get favorites => _prefs?.getStringList('favorites')?.toSet() ?? {};
